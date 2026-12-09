@@ -1,0 +1,196 @@
+---
+import Base from '../../layouts/Base.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import Related from '../../components/Related.astro';
+import Icons from '../../components/Icons.astro';
+
+// Everything on this page describes RH-GATEWAY-DESIGN (ratified 2026-08-24). Nouns are the ratified ones:
+// Gateway (a Service kind), Identity link, Venue, On-behalf-of credential. "Switchboard" and "room" are the analogy.
+const problems = [
+  { name: 'The confused deputy', text: 'One agent instance answers many people. If it runs under its own wide authority, the only thing between “what is on Alice’s host?” asked by Bob and the answer is the model’s judgement — and every chat message is attacker-writable input.' },
+  { name: 'Context contamination', text: 'Even with per-call permission checks, a model remembers what it read while answering Bob. Alice’s next question can pull it back out. Authorization on tool calls cannot scrub a context window; only a separate context can.' },
+];
+const linkSteps = [
+  { name: 'You say hello', text: 'A chat user the hall has never linked gets exactly one reply, whatever they typed: the fixed linking instruction with a link. No anonymous tier exists — nothing until linked.' },
+  { name: 'You prove the hall side', text: 'The link opens the hall’s own sign-in — your single sign-on if you have one — so the Account is proven by a real login session, never by a name someone typed in chat.' },
+  { name: 'You prove the chat side', text: 'Either the platform’s own sign-in (Slack OpenID Connect, Discord identify) returns your immutable user id to the hall, or the hall shows you a one-time code that you post from your chat identity and reads the id from the platform-signed event.' },
+  { name: 'Linked, visibly, revocably', text: 'The identity link is an object the owner can see and revoke in the Access manager. Unlink it, or disable the Account, and the very next message from that chat identity is treated as unknown again.' },
+];
+const ceilingFacts = [
+  'Reads and job-card writes at most: a chat-derived credential can never carry more than tasks and reports, whatever the room or the person would otherwise allow.',
+  'Infrastructure changes, credential operations and approvals are structurally unreachable from chat — no configuration can opt in. “Reboot host X” becomes a prepared task plus a deep link to the board; the link carries no authority and nothing is approved by replying.',
+  'A write is recorded as yours only when you confirmed it: the agent shows a structured summary, you confirm in a message the platform signed, and only a write matching that summary is created as you. Anything else is attributed to the gateway, with you as the source.',
+];
+const coreSide = ['the identity-link registry', 'room bindings and their owner-plane changes', 'the on-behalf-of exchange on the OAuth 2.1 authorization server', 'verification of platform-signed events, with the signature modules the deployment installs', 'the work-plane ceiling, applied last and untunable', 'a minimized introspection surface for brokers'];
+const yourSide = ['one adapter per platform — Slack, Discord, Teams — each its own repository and app registration', 'the agent runtime it fronts: Hermes, or any harness on a VM you control', 'brokers and plugins that decide access in their own domain', 'the platform signing keys and workspace ids, kept in deployment configuration and never in the repository', 'the membership watchdog that mutes a room whose readership drifted from its group'];
+---
+<Base title="The switchboard" description="A preview of RelayHall’s messaging gateways, designed and ratified for a later phase: your agents in Teams, Slack and Discord, with every person linked to a hall Account, every message verified, and every answer capped by the room it is printed in.">
+  <section class="page-hero drafting">
+    <div class="container-wide">
+      <p class="eyebrow">the switchboard · messaging gateways · designed and ratified, implementation scheduled</p>
+      <h1 class="display">Put an agent in the chat, keep the <span class="accent">governance</span></h1>
+      <p class="lead">A support agent that lives in your company chat is the most useful agent you can deploy, and the most dangerous, because one instance answers many people. The switchboard is how the hall will let a centrally hosted agent runtime — Hermes, the harness behind our own Discord assistant, or any harness on a VM you control — serve a whole Teams, Slack or Discord workspace: every person proves who they are once, every message arrives signed by the platform, and every answer is capped by the room it will be printed in. Nothing anyone types can widen that.</p>
+      <p class="mono-quiet" style="margin-top: 14px">status, honestly: messaging gateways are designed and ratified (RH-GATEWAY-DESIGN, 2026-08-24); the core acceptance contract and the first adapters are scheduled after 1.0. nothing on this page is clickable yet.</p>
+    </div>
+  </section>
+
+  <section class="container-wide" style="padding-top: 48px">
+    <img src="/images/page-switchboard.webp" alt="Blueprint illustration of a switchboard room at the hall’s entrance: an operator at a patch panel with three incoming lines labelled Teams, Slack and Discord, a badge register on the desk, a room-clearance board on the wall, a glass booth holding the agent terminal, and a narrow job-card slot into the hall." width="1672" height="941" loading="eager" decoding="async" style="border-radius: 12px; border: 1px solid var(--border-subtle)" />
+  </section>
+
+  <!-- 01 the problem -->
+  <section class="container-wide section">
+    <SectionHead index="01" label="the problem" />
+    <h2 class="h2">One agent, many people</h2>
+    <p class="body">The agent runtime remains your choice. <a href="/reports/harness-atlas/#profiles">Harness Atlas maps the available environments</a>, including native apps, hosted clients and remote companions, so you can distinguish chat access from the worker that executes a task.</p>
+    <p class="sub" style="max-width: 820px">Today a chat agent is usually a single service identity with wide access. Every answer runs under its authority, not the asker’s, and the model is the only thing deciding who gets to see what. That is not a control.</p>
+    <div class="grid-2" style="margin-top: 36px">
+      {problems.map((p) => (<div class="card"><h3 class="h3">{p.name}</h3><p class="body">{p.text}</p></div>))}
+    </div>
+    <p class="mono-accent" style="margin-top: 32px; max-width: 900px">the room defines what may be said · the person defines what may be done · the server verifies who spoke and computes both · the model decides neither</p>
+  </section>
+
+  <!-- 02 the badge link -->
+  <section class="container-wide section" id="link">
+    <SectionHead index="02" label="the badge link · identity link" />
+    <h2 class="h2">Nothing until linked</h2>
+    <p class="sub" style="max-width: 820px">The switchboard never guesses who is calling. A person proves once that a chat identity and a hall Account belong together — both sides, by a round-trip only they can perform — and from then on every message they send has a resolved Account behind it.</p>
+    <div class="steps">
+      <div class="line" aria-hidden="true"></div>
+      <div class="grid-4">
+        {linkSteps.map((s, i) => (
+          <div class="step"><div class="num">{i + 1}</div><h3 class="h3">{s.name}</h3><p class="body">{s.text}</p></div>
+        ))}
+      </div>
+    </div>
+    <div class="grid-2 lean-left" style="gap: 40px; margin-top: 40px; align-items: start">
+      <div class="mock">
+        <div class="mock-panel">
+          <div class="mock-panel-head"><span>direct message · relay-bot · slack · acme</span><span class="mock-chip ext">the adapter renders this</span></div>
+          <div class="mock-entry"><time>09:14</time><div><div class="who">m.kowalska</div><div class="what">what’s the disk state on bill-prod-01?</div></div></div>
+          <div class="mock-entry"><time>09:14</time><div><div class="who">relay-bot <span class="mock-chip core">fixed text · unlinked</span></div><div class="what">I don’t know you yet. Link your RelayHall account to this Slack identity: hall.acme.example/link/7f2a… (valid 10 minutes). I will not answer anything until you do.</div></div></div>
+          <div class="mock-entry"><time>09:15</time><div><div class="who">the hall <span class="mock-chip core">your sign-in · then slack’s</span></div><div class="what">signed in as m.kowalska via Entra ID · Slack confirmed user U04… in workspace acme · link recorded, visible in the Access manager</div></div></div>
+          <div class="mock-entry"><time>09:16</time><div><div class="who">relay-bot <span class="mock-chip core">linked</span></div><div class="what">Linked: this Slack identity ↔ m.kowalska. What I may say in a room follows the room’s clearance, not yours; what you may do follows your badge.</div></div></div>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 16px">
+        <p class="body" style="font-size: 16px">Display names, handles and anything typed into chat are never inputs to identity. The hall takes the platform user id only from a response the platform signed — its own sign-in, or the signed event that carried your one-time code.</p>
+        <div class="facts">
+          {['One link per chat identity; re-linking is an explicit, audited unlink first', 'A platform that can offer neither proof gets no linking — and therefore nothing', 'Links are permanent only where the platform never recycles user ids; otherwise they are re-proven on a schedule'].map((f) => (
+            <div class="fact"><Icons name="check" stroke="var(--accent-color)" /><span>{f}</span></div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 the rooms -->
+  <section class="container-wide section" id="rooms">
+    <SectionHead index="03" label="the rooms · venues" />
+    <h2 class="h2">The room decides what may be said</h2>
+    <p class="sub" style="max-width: 860px">In a shared channel the answer prints into a room, and everyone who can read the thread will read it. So the question is never “may Alice see this?” — it is “may this be printed here?”. Each room — a venue, in the product’s words — is bound on the owner plane, the human-only administration surface, to a group and an access profile, the published permission set that becomes the room’s disclosure ceiling. Identity is checked first: an unlinked person gets only the linking instruction. A linked person in a room nobody has bound gets one fixed “this room is not configured” reply that names no object.</p>
+    <div class="grid-2 lean-right" style="gap: 40px; margin-top: 36px; align-items: start">
+      <div style="display: flex; flex-direction: column; gap: 16px">
+        <div class="card"><h3 class="h3">Ceilings intersect, never add</h3><p class="body">A person holding root asking in a low-cleared channel gets low-cleared answers. An elevated badge in the room never widens the room; what the person may command is their own authority, capped by the room and the gateway.</p></div>
+        <div class="card"><h3 class="h3">One context per room</h3><p class="body">Every room gets its own agent session with its own context, so nothing the model read at a higher clearance can leak into a lower room. A direct message is the room of one — and “one” is proven from the platform’s signed conversation data, never assumed. A group DM is a room.</p></div>
+        <div class="card"><h3 class="h3">One refusal, always the same</h3><p class="body">When the answer may not be printed here — the object does not exist, is outside this room, or the asker is not allowed — the reply is one fixed text, byte for byte, with one standing hint: for anything outside this room, DM me or use the board. Nobody in the room learns which of the three it was.</p></div>
+      </div>
+      <div class="mock">
+        <div class="mock-panel">
+          <div class="mock-panel-head"><span>#ops-billing · slack · acme</span><span class="mock-chip core">room: ops-billing group · profile: billing-readers</span></div>
+          <div class="mock-entry"><time>10:02</time><div><div class="who">m.kowalska <span class="mock-chip core">linked · ops-lead</span></div><div class="what">@relay-bot disk state on bill-prod-01?</div></div></div>
+          <div class="mock-entry"><time>10:02</time><div><div class="who">relay-bot</div><div class="what">bill-prod-01 · /var 91 % · journald retention misconfigured since role v2.3 · related: INC-4785 (RCA on the board). Want a task for the fix? I will prepare it for you to confirm.</div></div></div>
+          <div class="mock-entry"><time>10:03</time><div><div class="who">j.nowak <span class="mock-chip core">linked · billing</span></div><div class="what">@relay-bot and hr-db-02?</div></div></div>
+          <div class="mock-entry"><time>10:03</time><div><div class="who">relay-bot <span class="mock-chip core">the one fixed refusal</span></div><div class="what">I can’t answer that in this room. For anything outside this room, DM me or use the board.</div></div></div>
+          <div class="mock-entry"><time>10:05</time><div><div class="who">the hall <span class="mock-chip core">audit</span></div><div class="what">host disclosure computed by the broker: room selector ∩ person selector ∩ gateway selector ∩ its closed read-only envelope · refusal cause recorded server-side only · context for this room untouched by the refusal</div></div></div>
+        </div>
+        <p class="mono-quiet" style="margin-top: 12px">if m.kowalska starts a direct message and asks the same question, it runs in a fresh context under a separate credential capped by her own badge — a private answer is never computed inside a shared room</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 the exchange -->
+  <section class="container-wide section" id="exchange">
+    <SectionHead index="04" label="the operator · gateway and on-behalf-of credential" />
+    <h2 class="h2">Verified, then minted, then capped live</h2>
+    <p class="sub" style="max-width: 860px">A gateway is a Service of a third kind, beside services and connectors: it carries people’s messages in under verified attestation. A connector works; a gateway speaks for people. That difference in trust earns it its own noun, its own registration and its own ceiling.</p>
+    <div class="grid-2 lean-left" style="gap: 40px; margin-top: 36px; align-items: start">
+      <div style="display: flex; flex-direction: column; gap: 16px">
+        <p class="body" style="font-size: 16px"><strong style="color: var(--text-primary)">Verify or nothing.</strong> The gateway hands the hall the raw platform-signed event — a Slack request signature, a Discord Ed25519 interaction, a Teams token — and asserts nothing else. Core verifies it with a signature module the deployment installed, derives who spoke and in which room from the signed bytes, and refuses anything that disagrees. A platform whose events cannot be verified gets no on-behalf-of features at all: its gateway may read under its own identity, write nothing, and attribute nothing.</p>
+        <p class="body" style="font-size: 16px"><strong style="color: var(--text-primary)">Then the exchange.</strong> The gateway presents its own credential plus the verified event, and the authorization server mints a short-lived on-behalf-of credential — standard token exchange, not a bespoke door. That credential stores references, never computed authority, and on every request the server computes two separate live ceilings. In a shared room, what may be <em>disclosed</em> is capped by the gateway and the exact credential it presented, that credential’s own scopes, the room’s current access profile and the fixed task-and-report envelope; what the person may <em>command</em> is that disclosure ceiling further capped by their own current authority. In a proven one-person direct message both ceilings are capped by the person as well. If any required arm is missing, the request fails closed.</p>
+        <p class="body" style="font-size: 16px"><strong style="color: var(--text-primary)">Revocation revokes the memory.</strong> Narrow the room, unlink the person, disable the gateway or the Account, and the credential dies mid-thread — and the room’s agent session must start a fresh, empty context before it may say another word. A fully compromised gateway can never exceed its own configured ceiling.</p>
+      </div>
+      <div class="mock">
+        <div class="mock-panel">
+          <div class="mock-panel-head"><span>on-behalf-of credential · minted 10:02:41</span><span class="mock-chip core">expires 10:17 · epoch 7</span></div>
+          <div class="mock-section"><span class="lbl">gateway</span><p>slack-acme · Service kind: gateway · own ceiling: work plane</p></div>
+          <div class="mock-section"><span class="lbl">proven by</span><p>Slack request signature over event Ev07… · installation acme/A0… bound to this gateway · dedup ok</p></div>
+          <div class="mock-section"><span class="lbl">subject</span><p>m.kowalska (Account) · identity link slack:acme:U04… · active</p></div>
+          <div class="mock-section"><span class="lbl">room</span><p>#ops-billing · group ops-billing · profile billing-readers@v12 (followed live)</p></div>
+          <div class="mock-section"><span class="lbl">audience</span><p>board · scopes ⊆ tasks:read, tasks:write, reports:read, reports:write</p></div>
+          <div class="mock-section"><span class="lbl">authority</span><p>computed on every request · disclosure: gateway and source credential ∩ credential scopes ∩ room profile ∩ envelope · command: disclosure ∩ person · any required arm missing fails closed</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 the ceiling -->
+  <section class="container-wide section" id="ceiling">
+    <SectionHead index="05" label="the ceiling · work plane" />
+    <h2 class="h2">Chat can ask, never operate</h2>
+    <div class="grid-2" style="gap: 40px; margin-top: 36px; align-items: start">
+      <div class="facts" style="margin-top: 0">
+        {ceilingFacts.map((f) => (<div class="fact"><Icons name="check" stroke="var(--accent-color)" /><span>{f}</span></div>))}
+      </div>
+      <div class="mock">
+        <div class="mock-panel">
+          <div class="mock-panel-head"><span>#ops-billing · confirm</span><span class="mock-chip core">digest-bound confirmation</span></div>
+          <div class="mock-title" style="font-size: 15px">Create task “Fix journald retention on bill-prod-01” in project BillCore operations — confirm?</div>
+          <p class="body" style="font-size: 13px; margin-top: 8px">phase: 3 · fix · references: INC-4785 RCA · addressed to: the authoring line · created as: m.kowalska (on your confirmation)</p>
+          <div class="mock-btns"><span class="mock-btn primary">Confirm</span><span class="mock-btn">Cancel</span></div>
+          <p class="mono-quiet" style="margin-top: 12px">your confirming message is itself a platform-signed event; the task is created as you only if it matches this summary exactly · “deploy it” from chat becomes a prepared act and a board link, never an action</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 the counter -->
+  <section class="container-wide section" id="brokers">
+    <SectionHead index="06" label="the counter · disclosure-only brokers" />
+    <h2 class="h2">Browse servers, answer questions, change nothing</h2>
+    <p class="sub" style="max-width: 860px">The sysadmin case — “what is the state of that host?” — never gives the agent standing keys. A broker Service in your estate presents the on-behalf-of credential to the hall’s minimized introspection surface. When every live arm and the designated caller check out, the hall returns only an active state, a subject reference, the groups relevant to that broker, and three opaque selectors derived from the room, the person and the presenting gateway. The broker intersects those and may issue a short-lived, read-only host certificate from its closed list of operations: no shell, no write, no reboot expressible. The hall stays infrastructure-agnostic; hosts are never board objects.</p>
+    <div class="grid-3" style="margin-top: 36px">
+      <div class="card"><h3 class="h3">Three arms, intersected</h3><p class="body">The room’s clearance, the person’s own entitlement, and the gateway’s own host-domain entitlement — a wide room never discloses past the person, a powerful person never widens a low room, and no gateway reaches hosts outside its own registration.</p></div>
+      <div class="card"><h3 class="h3">The general plugin contract</h3><p class="body">The same shape serves ServiceNow, secret vaults, ticketing or n8n: the hall supplies minimized identity, the groups relevant to that plugin and the three opaque selectors for room, person and gateway; the plugin applies its own domain rules. Direct-from-chat calls are disclosure only.</p></div>
+      <div class="card card-accent"><h3 class="h3">Mutations go through the board</h3><p class="body">Anything that changes something flows chat → task → a normally authorized agent that checks the requester’s identity and groups before acting. That is the production line from the tour, entered from a chat window.</p></div>
+    </div>
+    <p style="margin-top: 24px"><a class="inline-more" href="/product/knowledge/">The warehouse uses the same disclosure-only pattern for your knowledge sources <Icons name="arrow" size={14} /></a></p>
+  </section>
+
+  <!-- 07 the seam -->
+  <section class="container-wide section" id="seam">
+    <SectionHead index="07" label="the seam" />
+    <h2 class="h2">What the hall provides, and what you plug in</h2>
+    <div class="grid-2" style="margin-top: 36px">
+      <div class="card" style="gap: 12px">
+        <div class="mono-note">in the product · designed</div>
+        <h3 class="h3">The acceptance contract</h3>
+        <div class="facts" style="margin-top: 4px">{coreSide.map((f) => (<div class="fact"><Icons name="check" stroke="var(--accent-color)" /><span>{f}</span></div>))}</div>
+      </div>
+      <div class="card" style="gap: 12px; border-style: dashed">
+        <div class="mono-note">yours to build and register</div>
+        <h3 class="h3">The adapters and the runtime</h3>
+        <div class="facts" style="margin-top: 4px">{yourSide.map((f) => (<div class="fact"><Icons name="box" stroke="var(--text-tertiary)" /><span>{f}</span></div>))}</div>
+      </div>
+    </div>
+    <p class="mono-quiet" style="margin-top: 20px">status, honestly: the design is ratified (RH-GATEWAY-DESIGN); it adds exactly one mechanism to the authority model — the on-behalf-of exchange — and no execution ever flows through a gateway: a task created from chat enters the same pull model as any other, and your lines pick it up under their own credentials. implementation lands after 1.0; <a href="/about/#roadmap">the roadmap</a> keeps the tally.</p>
+  </section>
+
+  <Related items={[
+    { href: '/product/#extensions', label: 'Walk the hall', text: 'The switchboard beside the other four extensions, and the six stations inside.' },
+    { href: '/product/knowledge/', label: 'The warehouse', text: 'The disclosure-only broker, applied to your wikis, tickets and repositories.' },
+    { href: '/product/workflow/', label: 'How work flows', text: 'What happens to a task once chat has created it.' },
+  ]} />
+  <CtaBand title="Give your chat a governed voice" text="The design is ratified; the core contract and the adapters are scheduled after 1.0. Stand up the hall today, and the switchboard will plug into that hall when it ships." />
+</Base>

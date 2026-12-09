@@ -1,0 +1,5 @@
+---
+interface Props { size?: number }
+const { size = 22 } = Astro.props;
+---
+<span class="wordmark" style={`font-size: ${size}px`} aria-label="RelayHall">Relay<span class="accent">Hall</span></span>

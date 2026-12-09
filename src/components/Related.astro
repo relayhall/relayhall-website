@@ -1,0 +1,16 @@
+---
+// "Continue reading" strip: 2–3 related pages, placed before the closing call to action.
+interface Props { items: { href: string; label: string; text: string }[]; label?: string }
+const { items, label = 'continue reading' } = Astro.props;
+---
+<section class="container-wide related" aria-label="Related pages">
+  <div class="lbl">{label}</div>
+  <div class="grid-3">
+    {items.map((i) => (
+      <a class="card" href={i.href}>
+        <span class="h3">{i.label}</span>
+        <span class="body">{i.text}</span>
+      </a>
+    ))}
+  </div>
+</section>

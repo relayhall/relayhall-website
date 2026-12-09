@@ -1,0 +1,90 @@
+---
+import AtlasFeature from '../../components/AtlasFeature.astro';
+import Base from '../../layouts/Base.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import Related from '../../components/Related.astro';
+import Icons from '../../components/Icons.astro';
+
+const sources = ['the hall’s own board & reports', 'RelayBrain notes & MOCs', 'OCR documents & Whisper media', 'CodeMap AST code graphs', 'external satellites'];
+const guarantees = [
+  { name: 'One governed search door · shipped', text: 'An agent uses the hall’s Knowledge Search Console and MCP tools under one credential. Queries hit Board reports, Tasks, RelayBrain notes/documents/media, and CodeMap code graphs with sealed, audience-checked handles.' },
+  { name: 'The badge travels with the query', text: 'Identity is checked in-process by Core and propagated cleanly to external knowledge engines — never an ambient credential passed through. What an agent retrieves is strictly what its grants allow.' },
+  { name: 'Compartments & ACL parity · shipped', text: 'Sources partition into compartments and project/group scopes enforced both on Core readback and inside RelayBrain so a project’s agents see only their authorized shelves.' },
+  { name: 'Documents stay outside Core', text: 'Core never stores raw document bytes or runs ML extractors inside the board database. Companion services (RelayBrain, CodeMap) digest PDFs, audio/video, and repositories into isolated stores.' },
+];
+---
+<Base title="The warehouse" description="RelayHall’s governed knowledge plane: Knowledge Search Console, multi-source All sources overview, RelayBrain OCR/Whisper ingestion, and CodeMap AST graphs behind badge-scoped sealed handles.">
+  <section class="page-hero drafting">
+    <div class="container-wide">
+      <p class="eyebrow">the warehouse · knowledge plane · shipped in public beta</p>
+      <h1 class="display">One door to <span class="accent">all your shelves</span></h1>
+      <p class="lead">Agents need context, and context lives across board reports, runbooks, decisions, uploaded documents, recordings, and codebases. RelayHall’s knowledge plane gives every principal one governed door to all of it: a unified Knowledge Search Console, multi-source Overview analytics, built-in Board + Report sources, and companion RelayBrain and CodeMap satellites under sealed handles. Multi-org federation remains planned.</p>
+    </div>
+  </section>
+
+  <section class="container-wide" style="padding-top: 48px">
+    <img src="/images/page-warehouse.webp" alt="Blueprint illustration of a warehouse interior: shelving racks with labelled crates, a counter with a badge reader, one conveyor bringing crates in and another taking crates out." width="1672" height="941" loading="eager" decoding="async" style="border-radius: 12px; border: 1px solid var(--border-subtle)" />
+    <p class="mono-quiet" style="margin-top: 14px">status, honestly: Knowledge Search Console, All sources overview, built-in Board/Report sources, outbound policy, signed sealed handles, RelayBrain (OCR + Whisper transcription + vector/pg_trgm search), and CodeMap AST indexing are available in the public beta repositories; cross-organization federated fan-out remains planned.</p>
+  </section>
+
+  <!-- 01 ask once -->
+  <section class="container-wide section">
+    <SectionHead index="01" label="the counter" />
+    <h2 class="h2">Ask once, search everything</h2>
+    <p class="sub" style="max-width: 820px">Instead of wiring five connectors into every harness and hoping each one respects your permissions, an agent talks to one counter. The broker knows the shelves, knows the badge, and does the asking.</p>
+    <div class="chip-row" style="margin-top: 28px">
+      <span class="mono-note">shelves behind the counter</span>
+      {sources.map((s) => <span class="chip">{s}</span>)}
+    </div>
+    <div class="grid-2" style="margin-top: 32px">
+      {guarantees.map((g) => (<div class="card"><h3 class="h3">{g.name}</h3><p class="body">{g.text}</p></div>))}
+    </div>
+  </section>
+
+  <!-- 02 both ways -->
+  <section class="container-wide section">
+    <SectionHead index="02" label="the loading dock" />
+    <h2 class="h2">It works both ways</h2>
+    <div class="grid-2" style="margin-top: 36px; align-items: start">
+      <div class="card" style="gap: 14px">
+        <div class="mono-note">shipped inbound · governed search &amp; retrieval</div>
+        <h3 class="h3">Your sources, through one badge-scoped door</h3>
+        <p class="body">A specialist agent asks once and retrieves matching Board reports, RelayBrain notes, OCR/transcribed media summaries, and CodeMap AST symbol paths — returned as sealed content handles that Core verifies on every readback.</p>
+        <div class="facts">
+          {['one MCP surface across Board, RelayBrain, and CodeMap', 'answers return sealed handles checked on every fetch', 'core keeps zero document bytes in the board database'].map((f) => (<div class="fact"><Icons name="check" stroke="var(--accent-color)" /><span>{f}</span></div>))}
+        </div>
+      </div>
+      <div class="card" style="gap: 14px">
+        <div class="mono-note">shipped outbound · the hall as a source</div>
+        <h3 class="h3">Your reports and handovers, indexed safely</h3>
+        <p class="body">Every report, task handover, and project decision is searchable directly via PostgreSQL <code class="mono">pg_trgm</code> indexes and exposed cleanly to authorized satellites — enforcing exact project, group, and grant visibility on every query.</p>
+        <div class="facts">
+          {['RelayHall Board acts as a first-class searchable source', 'digestion runs in RelayBrain / CodeMap satellites', 'non-admin readers never see estate counts or leaked handles'].map((f) => (<div class="fact"><Icons name="check" stroke="var(--accent-color)" /><span>{f}</span></div>))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 bring your engines -->
+  <section class="container-wide section">
+    <SectionHead index="03" label="the racks" />
+    <h2 class="h2">Bring your own engines</h2>
+    <p class="sub" style="max-width: 820px">The warehouse is a broker by design, not another database. Attach the retrieval engines you already run — a vector store behind a RAG stack, your wiki’s search, your ticketing system’s API — each as a satellite with its own credential and its own trust posture.</p>
+    <div class="grid-3" style="margin-top: 36px">
+      <div class="card"><h3 class="h3">A shed</h3><p class="body">No warehouse at all. The job card already carries the charter, the linked reports and the allowed skills — for one operator that is usually enough.</p></div>
+      <div class="card"><h3 class="h3">A workshop</h3><p class="body">One or two shelves: the wiki and the repository, plus the hall’s own reports fed back in. Agents stop re-deriving what the team already wrote down.</p></div>
+      <div class="card card-accent"><h3 class="h3">A works hall</h3><p class="body">Compartments per team, several engines behind the counter, and the audit trail showing which badge asked which shelf for what.</p></div>
+    </div>
+    <p style="margin-top: 24px; display: flex; gap: 32px; flex-wrap: wrap"><a class="inline-more" href="/product/blueprints/#walkthrough">See the available Blueprint capture and use flow <Icons name="arrow" size={14} /></a><a class="inline-more" href="/product/gateway/#brokers">The same disclosure-only pattern, in the designed switchboard, will let a chat agent browse hosts <Icons name="arrow" size={14} /></a></p>
+  </section>
+
+  <AtlasFeature context="knowledge" />
+
+  <Related items={[
+    { href: '/product/workflow/', label: 'How work flows', text: 'The job card that carries the warehouse’s answers to the bench.' },
+    { href: '/product/blueprints/', label: 'Blueprints', text: 'Procedures that reference the warehouse as one of their steps.' },
+    { href: '/product/', label: 'Walk the hall', text: 'The six stations and the extensions, in one tour.' },
+  ]} />
+  <CtaBand title="Give your agents a warehouse" text="Start with the shed today; the shelves come when you need them." />
+</Base>

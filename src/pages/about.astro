@@ -1,0 +1,123 @@
+---
+import Base from '../layouts/Base.astro';
+import SectionHead from '../components/SectionHead.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Related from '../components/Related.astro';
+import { site } from '../i18n/en';
+
+// Updated 2026-12-09 against RelayHall 1.0.0-beta.252, relayhall-orb 3.1.0, usage-limits 1.8.0, RelayBrain, and CodeMap 0.2.0.
+const asOf = '9 December 2026';
+const releaseLine = [
+  { v: 'Current public beta', when: '1.0.0-beta.252 · December 2026',
+    has: 'Core board, Action Center, Approvals Queue, Access Map, Connect Wizard Step 3 bootstrap exchange, Execution Choices preflight, OIDC/Entra ID + SCIM + OAuth 2.1, Knowledge Overview & Search Console, plus companion repositories (relayhall-orb 3.1.0 with dynamic #orb-branding, usage-limits 1.8.0, RelayBrain OCR/Whisper, and CodeMap 0.2.0).',
+    gate: 'Active public beta verified through Fast + Full CI and non-author review rounds. Not a final 1.0 release.' },
+  { v: 'Second public beta', when: 'v1.0.0-beta.102 · 26 October 2026',
+    has: 'Historical checkpoint adding Group ownership, change requests, one-line harness connections, Action Center, knowledge search console, and plugin host.',
+    gate: 'Historical milestone preserved in GitHub Releases and news archives.' },
+  { v: 'Release candidate', when: 'planned · no date committed',
+    has: 'Further reliability, concurrency, and authorization hardening; remaining verification reviews; cross-org federated knowledge fan-out.',
+    gate: 'Scope and acceptance depend on remaining verification and release qualification.' },
+  { v: '1.0', when: 'planned · stable release',
+    has: 'A stable baseline after remaining findings are resolved or explicitly accepted.',
+    gate: 'Release qualification and owner acceptance. Public source availability does not close this gate.' },
+  { v: 'Later', when: 'designed or planned',
+    has: 'The messaging gateway for Teams, Slack and Discord.',
+    gate: 'Designed and ratified; implementation not scheduled.' },
+];
+const areas = [
+  { area: 'Work model and board', status: 'available in beta', note: 'Action Center, Approvals Queue (step-up + batch review), Access Map, Map/List split, Blueprint non-admin owner resolution, and Verifier separation of duties are shipped; large-scale refinements continue.' },
+  { area: 'Blueprints', status: 'available · ongoing', note: 'Registry, versions, lifecycle, import/export, Phase capture, placeholders, Execution Choices preflight, and non-admin owner visibility are live.' },
+  { area: 'Identity, authority, SSO', status: 'available in beta', note: 'Local accounts, scoped revocable rh_ credentials, Grants, Access profiles, Warrants, OAuth 2.1 (PKCE), OIDC (Entra ID, Okta, Keycloak, authentik), and SCIM provisioning are shipped.' },
+  { area: 'Agents, skills, services', status: 'available · plugins live', note: 'Connect Wizard Step 3 bootstrap exchange (so raw rh_ secrets never enter chat logs), Execution Choices & Connector Selectability preflight, relayhall-orb 3.1.0 (custom #orb-branding), and usage-limits 1.8.0 are shipped. Messaging gateways remain designed.' },
+  { area: 'Telemetry and knowledge', status: 'available in beta', note: 'Sessions/Stats telemetry, Knowledge Overview (shared KpiGrid + growth markers), Knowledge Search Console, built-in Board/Report sources, RelayBrain (OCR + Whisper transcription + vector search), and CodeMap 0.2.0 AST indexing are shipped; cross-org federation remains planned.' },
+  { area: 'Interface quality', status: 'verified by UI gates', note: 'Three themes (relay-dark, relay-light, high-contrast), responsive 390px–1920px layouts, automated axe accessibility checks, and token/contrast CI gates.' },
+  { area: 'Operations and release', status: 'public beta', note: 'Published as tagged GitHub Releases (releases/latest) alongside MIT companion repositories; setup generates deployment keys and prompts for your public address.' },
+];
+---
+<Base title="About" description="Why RelayHall exists, who builds it, where the project stands version by version, and how this site treats your privacy.">
+  <section class="page-hero drafting">
+    <div class="container-wide">
+      <p class="eyebrow">about · why the hall</p>
+      <h1 class="display">Built because the work lives <span class="accent">behind the firewall</span></h1>
+      <p class="lead">Models work best in the harnesses built around them, and vendors, prices, and preferred tools keep changing. What should not change is the coordination layer: who may see what, where the tools are, what happened last shift. RelayHall keeps that layer stable — and self-hosted, because the delegated work touches your SSH hosts, your NFS, your LAN services, and no hosted board can reach them.</p>
+    </div>
+  </section>
+
+  <section class="container section">
+    <SectionHead index="01" label="the maker" />
+    <h2 class="h2">Who is building this</h2>
+    <div class="grid-2 lean-left-strong" style="gap: 40px; margin-top: 28px; align-items: start">
+      <div style="display: flex; flex-direction: column; gap: 16px">
+        <p class="body" style="font-size: 16px"><strong style="color: var(--text-primary)">Paulina Stopa</strong> — AI Engineer for infrastructure SRE and automation at Sky, after nine years as a Unix Engineer on its critical estate: roughly ten thousand RHEL hosts run with Ansible, AWX on Kubernetes, Red Hat Satellite and a corporate LDAP she migrated for tens of thousands of users. Before that she founded and ran an eight-person web and hosting company in Poland and co-founded one of the country's first certified drone-photogrammetry operators. She was the first person at Sky to reach the Cyber Champions Black Badge.</p>
+        <p class="body" style="font-size: 16px"><strong style="color: var(--text-primary)">The homelab that started it.</strong> Two Proxmox nodes, a GPU VM with sixty-odd containers, self-hosted model serving, RAG-backed runbooks, Ansible fleet automation — and two LLM agent harnesses working around the clock on their own service accounts, behind human review gates. The first board she wrote for them, ClawBoard, was an agent-operations dashboard. Running it for a year taught the lesson RelayHall is built on: the kanban is the easy part. What agents actually lack is a workplace — durable handover between sessions, an identity with exactly the doors it needs, and a governed place to get their tools.</p>
+        <p class="body" style="font-size: 16px"><strong style="color: var(--text-primary)">Why a governed hall rather than another agent kanban.</strong> Enterprise SRE discipline — change control, least privilege, audit, nobody stamping their own work — applied to a workforce that is now partly artificial. And self-hosted on principle: the delegated work touches SSH hosts, NFS and LAN services that no hosted board can reach, so the coordination plane has to live where the work lives.</p>
+        <p class="body" style="font-size: 16px"><strong style="color: var(--text-primary)">What she wants from you</strong> is simple: stand up a shed, put your agents to work in it, and tell her where the hall fights you. If you run an OSS-friendly platform team and this looks like the missing layer, she would like to hear about it.</p>
+      </div>
+      <div class="card" style="gap: 14px">
+        <div class="mono-note">the maker, in one place</div>
+        <a class="btn btn-primary" href="https://paulina.stopa.uk/" target="_blank" rel="noopener" data-umami-event="maker_profile_click">Full profile at paulina.stopa.uk</a>
+        <a class="btn" href="https://www.linkedin.com/in/paulina-stopa/" target="_blank" rel="noopener">LinkedIn</a>
+        <a class="btn" href="https://github.com/Wadera" target="_blank" rel="noopener">GitHub · Wadera</a>
+        <p class="mono-quiet">unix engineer turned ai engineer · founder twice · one of poland's first licensed drone operators · usually on a motorcycle when the laptop is closed</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="container section"><p class="eyebrow">research you can use</p><h2 class="h2">The workforce, mapped in public</h2><p class="body">The same interest in durable handover extends to the research. Harness Atlas gathers sources, connects models to their harnesses and makes the practical tradeoffs visible. Use it as a shared reference for your own RelayHall and RelayBrain setup.</p><div class="btn-row"><a class="btn" href="/reports/harness-atlas/">Explore Harness Atlas</a></div></section>
+
+  <section class="container section" id="roadmap">
+    <SectionHead index="02" label="the roadmap" />
+    <h2 class="h2">Stated, not promised</h2>
+    <p class="sub">RelayHall’s <a href={site.github}>source code is public</a> and tracks an active public beta series via <a href="https://github.com/relayhall/relayhall/releases/latest" target="_blank" rel="noopener">latest GitHub Releases</a> (historical baseline logged {asOf} in the <a href="/news/2026-10-26-relayhall-v1-0-0-beta-102-second-public-beta/">v1.0.0-beta.102 release article</a>). This is work in progress, not a stable 1.0 release.</p>
+    <p class="mono-quiet" style="margin-top: 14px">available means implemented in the public source; it does not mean every review or release gate has passed. planned features are not included, and roadmap dates are not commitments.</p>
+
+    <h3 class="h3" style="margin-top: 32px">By version</h3>
+    <div class="table-wrap" style="margin-top: 14px">
+      <table class="matrix stack">
+        <thead><tr><th>version</th><th>contains</th><th>gate</th></tr></thead>
+        <tbody>
+          {releaseLine.map((r) => (
+            <tr>
+              <td data-label="version" style="min-width: 150px"><span class="tag tag-accent">{r.v}</span><div class="mono-quiet" style="margin-top: 6px">{r.when}</div></td>
+              <td data-label="contains">{r.has}</td>
+              <td data-label="gate" style="min-width: 200px">{r.gate}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="h3" style="margin-top: 32px">The beta, by area</h3>
+    <div class="table-wrap" style="margin-top: 14px">
+      <table class="matrix stack">
+        <thead><tr><th>area</th><th>status</th><th>what is still moving</th></tr></thead>
+        <tbody>
+          {areas.map((a) => (
+            <tr>
+              <td data-label="area" style="color: var(--text-primary); font-weight: 500; min-width: 190px">{a.area}</td>
+              <td data-label="status" style="min-width: 150px"><span class="tag tag-accent">{a.status}</span></td>
+              <td data-label="what is still moving">{a.note}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="body" style="margin-top: 20px; max-width: 860px">Known limitations include large-scale Map behavior, outstanding Blueprint and Personality reviews, and further reliability and authorization hardening. See the <a href={`${site.github}/blob/main/CHANGELOG.md`}>changelog</a> and <a href={`${site.github}/issues`}>public issues</a> for reported behavior. Send general feedback via <a href={site.contact} target="_blank" rel="noopener">{site.contactLabel}</a>; report vulnerabilities privately through the <a href={site.security}>security policy</a>.</p>
+  </section>
+
+  <section class="container section" id="privacy">
+    <SectionHead index="03" label="privacy" />
+    <h2 class="h2">What this site does with you</h2>
+    <div class="grid-2" style="margin-top: 28px">
+      <div class="card"><h3 class="h3">Analytics, self-hosted</h3><p class="body">This site uses a self-hosted, cookieless instance of Umami at <code class="mono">stats.relayhall.com</code>. It counts page views and a handful of button clicks in aggregate, and for a sample of visits it records an anonymised session replay and click heatmap: what was scrolled and clicked, with anything typed masked, capped at a few minutes; this site has no forms. No cookie is set, no fingerprint is built, no data leaves our own servers, and Do Not Track is honoured.</p></div>
+      <div class="card"><h3 class="h3">Nothing else</h3><p class="body">No third-party scripts, no embedded trackers, no external fonts — the typefaces are served from this site. Security defects in the product should be reported privately per the <a href={site.security} target="_blank" rel="noopener">security policy</a>.</p></div>
+    </div>
+  </section>
+
+  <Related items={[
+    { href: '/news/', label: 'News', text: 'The second public beta: what is new, how to install it and what is still rough.' },
+    { href: '/product/', label: 'Walk the hall', text: 'The product, station by station.' },
+    { href: '/get-started/', label: 'Get started', text: 'Install the latest public beta release and create your first administrator.' },
+  ]} />
+  <CtaBand />
+</Base>

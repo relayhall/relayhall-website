@@ -1,0 +1,128 @@
+---
+import AtlasFeature from '../../components/AtlasFeature.astro';
+import Base from '../../layouts/Base.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import ProductShot from '../../components/ProductShot.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import Related from '../../components/Related.astro';
+import Icons from '../../components/Icons.astro';
+
+const projectParts = [
+  { name: 'Name and description', text: 'What the project is, in the words the next person will read first.' },
+  { name: 'Charter', text: 'The project’s authority index: which agreements govern it, what wins on conflict, the standing rules. Included in every job card automatically.' },
+  { name: 'Resources', text: 'Exactly four kinds — repository, environment, workspace, reference — replaced atomically, with revision checks so nobody overwrites a colleague’s change.' },
+  { name: 'Links and reports', text: 'Every report filed against any task in the project is listed at the project level too. The project is the shelf; the tasks are the folders on it.' },
+];
+const planParts = [
+  { name: 'Tasks', text: 'The job cards: subtasks, references, an explicit review-or-stuck lifecycle, and subtask completion owned by the verifier, not the worker.' },
+  { name: 'Phases', text: 'Tasks grouped under one outcome. A phase has a goal and its own brief, so a worker knows not just what to do but what it is for.' },
+  { name: 'Dependencies', text: 'Cards wait on cards. A task becomes ready only when it is armed and everything it depends on is done — and the board says so, rather than a human remembering.' },
+  { name: 'The task stream', text: 'Who claimed it, under which badge, what they handed over, which reports they attached — the full history stays on the card.' },
+];
+const briefKeys = [
+  ['task', 'title, status, phase, dependencies, references, execution options'],
+  ['project', 'name, description, the four resources'],
+  ['charter', 'the governing agreements, verbatim'],
+  ['personality', 'the role the worker should adopt — tone, standards, what it must refuse'],
+  ['skills', 'the instruction entries this project and this badge are allowed'],
+  ['reports', 'the linked reports and handovers — rationale, not just output'],
+  ['audience', 'what this badge may see; anything else is simply not in the card'],
+];
+---
+<Base title="How work flows" description="Register a project, plan phases and tasks, and let the hall compile a complete job card for whoever — or whatever — picks the work up. The context follows you from harness to harness.">
+  <section class="page-hero drafting">
+    <div class="container-wide">
+      <p class="eyebrow">the engine · how work flows</p>
+      <h1 class="display">One job card, <span class="accent">every bench</span></h1>
+      <p class="lead">Register a project once. Plan it in phases and tasks with real dependencies. Then, whenever anyone — a person, a Claude Code session, a Codex run, an n8n flow — picks a card up, the hall compiles everything they need into one document: the task, the project, its charter, the linked reports, the skills they are allowed. Put the card down in one harness and pick it up in another; the context comes with you, and your team sees the same board.</p>
+    </div>
+  </section>
+
+  <section class="container-wide" style="padding-top: 48px">
+    <img src="/images/page-workflow.webp" alt="Blueprint illustration of a job card traveling through four stations: the project cabinet with its charter, the planning board with dependency strings, the desk where the brief is compiled, and the hand-off window." width="1672" height="941" loading="eager" decoding="async" style="border-radius: 12px; border: 1px solid var(--border-subtle)" />
+  </section>
+
+  <!-- 01 register the project -->
+  <section class="container-wide section">
+    <SectionHead index="01" label="the project cabinet" />
+    <h2 class="h2">Register the project</h2>
+    <p class="sub" style="max-width: 800px">Everything starts as a project on the board — the high-level facts a newcomer needs before touching anything, kept in one place and served into every job card.</p>
+    <div class="grid-2" style="margin-top: 36px">
+      {projectParts.map((p) => (<div class="card"><h3 class="h3">{p.name}</h3><p class="body">{p.text}</p></div>))}
+    </div>
+  </section>
+
+  <!-- 02 plan the work -->
+  <section class="container-wide section">
+    <SectionHead index="02" label="the planning board" />
+    <h2 class="h2">Plan it in phases and tasks</h2>
+    <p class="sub" style="max-width: 800px">The kanban is the face; underneath it is a dependency graph with a history. Work sessions, handovers and reports attach to the card they belong to and roll up to the project.</p>
+    <div class="grid-2" style="margin-top: 36px">
+      {planParts.map((p) => (<div class="card"><h3 class="h3">{p.name}</h3><p class="body">{p.text}</p></div>))}
+    </div>
+    <p><a class="inline-more" href="/product/blueprints/">You rarely draw this by hand — a Blueprint instantiates the whole structure <Icons name="arrow" size={14} /></a></p>
+    <div style="margin-top: 32px"><ProductShot image="project" alt="The synthetic Harbour Design System Project showing its goal, task counts, Charter and Phases." caption="A Project carries the shared outcome" /></div>
+  </section>
+
+  <!-- 03 the job card -->
+  <section class="container-wide section">
+    <SectionHead index="03" label="the job card" />
+    <h2 class="h2">Pick it up, and the card is already written</h2>
+    <p class="sub" style="max-width: 820px">At pickup the hall compiles a Brief: one machine-readable document with everything the worker or orchestrator needs — over the API and MCP as structured data, over the CLI as text. It is scoped to the credential — the badge — that asked for it, and compiling it executes nothing.</p>
+    <p class="mono-quiet" style="margin-top: 14px">two words, one card: the task is the job card pinned on the board; the brief is the compiled card the worker actually reads.</p>
+    <div class="grid-2 lean-right" style="gap: 40px; margin-top: 36px; align-items: start">
+      <div class="panel" aria-label="What a compiled brief carries">
+        <div class="row"><span class="h3" style="font-size: 16px">brief · compiled at pickup</span><span class="chip-sm on">scoped to the badge</span></div>
+        <div class="divider"></div>
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          {briefKeys.map(([k, v]) => (
+            <div class="kv-row">
+              <code class="mono" style="font-size: 12.5px; color: var(--accent-color)">{k}</code>
+              <span class="body" style="font-size: 13.5px">{v}</span>
+            </div>
+          ))}
+        </div>
+        <p class="mono-quiet">illustrative shape — the exact document is served by the api and the mcp tool relayhall_brief_compile</p>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 16px">
+        <p class="body" style="font-size: 16px">The card carries the project’s charter and resources, the phase’s goal, the personality the worker should act as, the skills this project and this badge are allowed, and the linked reports — including the handovers of whoever held the card before, with their rationale and open questions, not just their output.</p>
+        <p class="body" style="font-size: 16px">Nothing in it is ambient. If a badge may not see a report, the report is not in the card. That is what lets a specialist agent in a governed sandbox and a person at a laptop pick up the same task and receive exactly what each is entitled to.</p>
+        <div class="facts">
+          {['Compiled on demand — never a stale copy', 'Bootstrap first: a fresh session must call it before the board answers anything that changes state', 'Text for a shell, structured data for an orchestrator, the same content either way'].map((f) => (
+            <div class="fact"><Icons name="check" stroke="var(--accent-color)" /><span>{f}</span></div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 the context follows you -->
+  <section class="container-wide section">
+    <SectionHead index="04" label="the hand-off window" />
+    <h2 class="h2">The context follows you</h2>
+    <p class="sub" style="max-width: 820px">Start a task in Claude Code at your desk, continue it in Codex on the train, hand it to a colleague’s Gemini CLI or to a production line of specialist agents. It is the same card, the same brief, the same history — because none of it lives in any one harness.</p>
+    <div class="grid-3" style="margin-top: 36px">
+      <div class="card"><h3 class="h3">Between harnesses</h3><p class="body">Models work best in the harnesses built for them, and the best one changes every quarter. The hall keeps the coordination layer stable so switching costs nothing but a badge.</p></div>
+      <div class="card"><h3 class="h3">Between people</h3><p class="body">Your team sees the same board, the same reports, the same task history. A handover is a report with structure — decisions, assumptions, what was rejected, what is unresolved — not a Slack thread to scroll.</p></div>
+      <div class="card"><h3 class="h3">Between shifts</h3><p class="body">The night shift’s agents write the logbook the day shift reads. Every hop is recorded: who ran, under which badge, with what evidence.</p></div>
+    </div>
+    <div style="margin-top: 32px"><ProductShot image="task" alt="A synthetic task with description, definition of done and activity timeline beside Project and role information." caption="The task keeps its context and history" /></div>
+  </section>
+
+  <!-- 05 hand back -->
+  <section class="container-wide section">
+    <SectionHead index="05" label="the logbook" />
+    <h2 class="h2">Hand back, get stamped, move on</h2>
+    <p class="sub" style="max-width: 800px">A task ends with a report, not a message. The verifier is a different principal from the claimant by rule; owner-gated actions stay blocked until a human approves; and the report joins the project shelf for the next card to cite.</p>
+    <p style="display: flex; gap: 32px; flex-wrap: wrap"><a class="inline-more" href="/product/#station-4">The logbook, in the tour <Icons name="arrow" size={14} /></a><a class="inline-more" href="/product/#station-5">Inspection: who may stamp <Icons name="arrow" size={14} /></a></p>
+  </section>
+
+  <AtlasFeature context="workflow" />
+
+  <Related items={[
+    { href: '/product/blueprints/', label: 'Blueprints', text: 'The whole chain of cards, written once and instantiated on demand.' },
+    { href: '/product/knowledge/', label: 'The warehouse', text: 'Where the linked reports and your other sources are searched from.' },
+    { href: '/product/', label: 'Walk the hall', text: 'The six stations and the extensions, in one tour.' },
+  ]} />
+  <CtaBand title="Write the first card" text="Stand up a shed, register a project, and hand an agent its first job card." />
+</Base>

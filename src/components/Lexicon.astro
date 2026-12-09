@@ -1,0 +1,15 @@
+---
+// Their word → the hall word → the product noun. If a lens word has no product noun behind it, it does not belong on the page.
+interface Props { rows: { theirs: string; hall: string; noun: string }[] }
+const { rows } = Astro.props;
+---
+<div class="table-wrap">
+  <table class="matrix lexicon stack">
+    <thead><tr><th>your word</th><th>in the hall</th><th>in the product</th></tr></thead>
+    <tbody>
+      {rows.map((r) => (
+        <tr><td data-label="your word" style="color: var(--text-primary); font-weight: 500">{r.theirs}</td><td data-label="in the hall">{r.hall}</td><td data-label="in the product"><code class="mono" style="font-size: 12.5px">{r.noun}</code></td></tr>
+      ))}
+    </tbody>
+  </table>
+</div>

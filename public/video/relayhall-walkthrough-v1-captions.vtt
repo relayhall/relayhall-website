@@ -1,0 +1,349 @@
+WEBVTT
+
+1
+00:00:04.000 --> 00:00:08.646
+Meet Northwind, an example company we made up for this film.
+
+2
+00:00:08.646 --> 00:00:21.500
+When autopatching fails there, an engineer rebuilds the story by hand: ServiceNow work notes, AWX logs, runbooks in Confluence, and whatever the last shift remembers.
+
+3
+00:00:22.100 --> 00:00:29.680
+AI agents can help, but each one keeps its own context, and nobody can see what it was allowed to do.
+
+4
+00:00:31.680 --> 00:00:43.580
+RelayHall is a governed board for people and agents: open source, and self-hosted on your own servers. Everything is recorded, and nothing talks to anything directly.
+
+5
+00:00:48.700 --> 00:00:57.240
+Here is the whole picture on one map. At the centre is RelayHall, self-hosted on your own servers. It has two halves.
+
+6
+00:00:57.940 --> 00:01:06.972
+The first half is RelayHall, the board. Every incident becomes a task with an owner, a reviewer and one recorded history.
+
+7
+00:01:06.972 --> 00:01:12.720
+Identity and permissions live here, and nothing is accepted without a person.
+
+8
+00:01:13.420 --> 00:01:17.728
+The second half is RelayBrain, retrieval for your team's knowledge.
+
+9
+00:01:17.728 --> 00:01:26.600
+It searches runbooks, past incidents and advisories, and returns only what the person or agent asking is allowed to see, with its sources.
+
+10
+00:01:27.300 --> 00:01:33.903
+Sign-in comes from your own identity provider: Entra ID, Active Directory, LDAP, Auth0 or Okta.
+
+11
+00:01:33.903 --> 00:01:41.200
+Directory groups decide who can see which project, so access follows the organisation, not a spreadsheet.
+
+12
+00:01:41.900 --> 00:01:52.709
+An investigation workflow, built with LangGraph, is stitched in as a worker. Its agents pick up tasks from RelayHall, ask RelayBrain for evidence, and hand back a report.
+
+13
+00:01:52.709 --> 00:01:54.680
+They never go around RelayHall.
+
+14
+00:01:55.380 --> 00:02:02.583
+People's own coding agents and assistants join the same way, through MCP, the open protocol for agents.
+
+15
+00:02:02.583 --> 00:02:13.354
+VS Code with GitHub Copilot, Microsoft Copilot, OpenAI Codex, Anthropic's Claude Code, Google Antigravity, or any harness your organisation approves next.
+
+16
+00:02:13.354 --> 00:02:17.200
+Each connects as itself, with only the grants it needs.
+
+17
+00:02:17.900 --> 00:02:30.033
+The systems you already run stay where they are. ServiceNow raises incidents and changes. AWX runs the automation. GitHub holds the code and its reviews. Confluence keeps the runbooks.
+
+18
+00:02:30.033 --> 00:02:33.000
+Each connects with its own scoped credential.
+
+19
+00:02:33.700 --> 00:02:43.120
+People meet the work where they already talk. Microsoft Teams, Slack, or both: the same answer, approval or handover can land in either.
+
+20
+00:02:43.820 --> 00:02:54.610
+Now look at the shape. Every line runs through RelayHall. Tools and agents never call each other directly, so every action has a name, a permission, and a record.
+
+21
+00:02:55.310 --> 00:03:06.730
+And RelayHall is open source under the MIT licence, and self-hosted. No vendor lock-in, no per-seat bill, your data stays on your network, and you can extend it yourselves.
+
+22
+00:03:07.430 --> 00:03:19.710
+From here, more agents, more tools and more teams plug into the same board, such as Grafana alerts, Satellite and new harnesses, all under the same rules.
+
+23
+00:03:23.933 --> 00:03:30.493
+RelayHall runs on your own servers. One setup script and Docker Compose bring it up.
+
+24
+00:03:34.293 --> 00:03:42.193
+Maya, from Northwind's Platform Tooling team, creates the first administrator. Until then, nobody can sign in.
+
+25
+00:03:58.913 --> 00:04:07.693
+Then she makes it Northwind's own: the welcome text, the login page and the team's notes, applied for everyone.
+
+26
+00:04:14.923 --> 00:04:28.183
+The team arrives through single sign-on: Entra ID, Active Directory, LDAP, Auth0 or Okta, whatever the organisation uses. Accounts and directory groups come with them.
+
+27
+00:04:31.713 --> 00:04:37.293
+Aisha signs in with her company account, and RelayHall offers to connect her agent.
+
+28
+00:04:37.993 --> 00:04:47.653
+Three steps: pick Claude Code, name it, and paste the setup. The credential is shown once, and it belongs to Aisha's connection alone.
+
+29
+00:04:49.843 --> 00:04:57.913
+Claude Code connects over MCP, bootstraps, and is live, acting only inside Aisha's own authority.
+
+30
+00:05:06.193 --> 00:05:13.723
+Then Maya registers the first tool: the ServiceNow connector, with its own credential and only the scopes it needs.
+
+31
+00:05:19.833 --> 00:05:28.473
+Who you are comes from your own directory. People sign in through the organisation's identity provider, and their directory groups come with them.
+
+32
+00:05:38.783 --> 00:05:48.443
+Here are the people: Maya runs RelayHall, Aisha is on call for Linux Platform, and Ben leads the team and reviews the work.
+
+33
+00:05:49.143 --> 00:06:01.203
+Tools join as connectors, each with its own credential: the ServiceNow connector, the investigation workflow's worker, the Teams gateway, and Aisha's Claude Code.
+
+34
+00:06:01.913 --> 00:06:08.373
+The identity provider is set up once, here, and directory groups bind to RelayHall groups.
+
+35
+00:06:15.533 --> 00:06:26.713
+Access is granted to groups, not handed to agents. Linux Platform Engineering can work in the incident project. The workflow can do only what its connector was granted.
+
+36
+00:06:29.443 --> 00:06:40.223
+Agents never borrow a person's login. An account owns connectors, connectors mint short-lived agents under a warrant, and each layer holds less than the one above it.
+
+37
+00:06:44.533 --> 00:06:50.693
+At two in the morning, autopatching fails on a payments host, and ServiceNow opens an incident.
+
+38
+00:06:54.543 --> 00:07:00.363
+ServiceNow's connector, with its own credential, turns the incident into a task on RelayHall.
+
+39
+00:07:02.033 --> 00:07:14.093
+RelayHall rings the workflow's bell: a signed notification that carries only the task's ID. The investigation workflow, built with LangGraph, runs its agents outside RelayHall.
+
+40
+00:07:22.333 --> 00:07:31.433
+The workflow sets up the investigation from the team's playbook. Every task arrives with its roles already set: Ben will verify, and Aisha shepherds.
+
+41
+00:07:37.373 --> 00:07:48.423
+First, the evidence. AWX runs sosreport on the host and copies it into the incident's evidence bucket, next to the ServiceNow details pulled through its API.
+
+42
+00:07:48.423 --> 00:07:50.393
+Nothing on the host changes.
+
+43
+00:07:55.163 --> 00:08:03.543
+Its supervisor routes the work to specialist agents: Builder for AWX, a ServiceNow specialist, and Knowledgebase for RelayBrain.
+
+44
+00:08:04.243 --> 00:08:13.583
+RelayBrain answers through RelayHall: the Confluence runbook and a past incident report, checked against what the workflow is allowed to see. They go into the bucket too.
+
+45
+00:08:17.973 --> 00:08:28.513
+Then the synthesizer. The workflow starts a temporary sandbox, mounts the evidence bucket, and a specialised agent analyses everything there. Its report comes back to RelayHall.
+
+46
+00:08:32.503 --> 00:08:42.643
+The cause: a pinned openssl package blocks the new module stream. On call, Aisha asks ops-bot in Slack, and gets the same answer, with its sources.
+
+47
+00:08:49.233 --> 00:08:57.213
+Then a person signs it off. Ben, the verifier the playbook named, accepts the finding. The workflow cannot approve its own work.
+
+48
+00:09:01.813 --> 00:09:07.903
+Every step is on the board, and nothing on the hosts was changed, exactly as the team's starting profile allows.
+
+49
+00:09:12.433 --> 00:09:21.373
+Use case B starts in Teams. Ben asks the RelayHall assistant whether this payments host is exposed to an openssl vulnerability.
+
+50
+00:09:25.203 --> 00:09:31.743
+The Teams gateway files the question as a task with its own credential, and RelayHall rings the workflow.
+
+51
+00:09:32.443 --> 00:09:41.783
+The workflow reads only prepared evidence: a package snapshot, the advisory, and the Satellite record. No host is contacted.
+
+52
+00:09:42.473 --> 00:09:49.973
+RelayBrain adds the vulnerability runbook, and last night's finding: openssl is pinned on this host.
+
+53
+00:09:50.683 --> 00:10:01.943
+The answer is honest. The host is likely exposed until the pin review, and the answer says what is missing: a live inventory, which this setup does not collect.
+
+54
+00:10:02.643 --> 00:10:06.783
+Ben reads it in Teams and on RelayHall, with every source attached.
+
+55
+00:10:14.460 --> 00:10:27.720
+Use case C. Just after two, payments API calls start failing on lnx-pay-12. ServiceNow raises the incident, and at the same moment it appears on the team's board.
+
+56
+00:10:28.430 --> 00:10:37.930
+RelayHall rings the workflow, and the triage playbook starts by itself. The roles come with it: a review agent verifies, and Aisha shepherds.
+
+57
+00:10:38.630 --> 00:10:48.210
+The workflow pulls the incident and the recent changes through the ServiceNow API, reads the Grafana logs and metrics, and checks Satellite. All read only.
+
+58
+00:10:48.900 --> 00:10:59.680
+It pinpoints the cause: core switch firmware change CHG0098340 ran at one fifty-eight, and the connections dropped at two-oh-one.
+
+59
+00:11:00.380 --> 00:11:09.400
+An independent review agent accepts the investigation, and the workflow posts it back: a work note in ServiceNow, and a message in the team's Teams channel.
+
+60
+00:11:10.100 --> 00:11:18.400
+No Linux work is needed. Aisha answers in Teams, and the gateway hands the incident to Network Engineering, with the report and her note attached.
+
+61
+00:11:19.100 --> 00:11:24.440
+Nadia picks it up in Teams and asks what is known. The answer comes from the same record.
+
+62
+00:11:25.140 --> 00:11:36.400
+The fix needs real work, so she switches to her own harness. In VS Code, Copilot reads the same context from RelayHall over MCP, files the fix and links the pull request.
+
+63
+00:11:37.100 --> 00:11:43.160
+Two teams, two channels and two harnesses, with one record in RelayHall holding it all together.
+
+64
+00:11:47.567 --> 00:11:54.047
+When the team is ready to let it act, the same board carries the fix from code to a verified change.
+
+65
+00:11:58.557 --> 00:12:06.857
+Ben accepts the finding and decides: fix the playbook. RelayHall sets up the work, from the code change to a verified deployment.
+
+66
+00:12:07.557 --> 00:12:17.857
+Aisha's Claude Code asks RelayHall for the brief. It names the right repository from the project's resources, so she pulls autopatch-rhel9 to her laptop and starts.
+
+67
+00:12:18.547 --> 00:12:26.767
+The fix is pushed to GitHub. The tests run, Ben approves the pull request, and it is merged. The pull request is linked to the task.
+
+68
+00:12:27.947 --> 00:12:35.127
+To deploy the new version, the workflow's change agent drafts the ServiceNow change, and posts the link to the draft on the task.
+
+69
+00:12:35.827 --> 00:12:42.607
+Ben reviews the draft in ServiceNow and sends it for approval. A person decides; the workflow only prepared it.
+
+70
+00:12:43.307 --> 00:12:52.727
+Leo, on the next shift, implements the change in VS Code. GitHub Copilot reads the task from RelayHall over MCP, and advises the steps and the checks.
+
+71
+00:12:53.127 --> 00:13:02.067
+The change is verified and completed. The report is saved, and RelayBrain digests it, so the next engineer finds this fix in seconds.
+
+72
+00:13:02.767 --> 00:13:13.627
+On the map, the whole history sits in one place: finding, code, review, change and verification. The board shows the same work, done.
+
+73
+00:13:17.437 --> 00:13:22.857
+Finally, the completed tasks are archived. The board is clear, and nothing is lost.
+
+74
+00:13:29.667 --> 00:13:37.647
+Nothing here is anonymous. The audit log records every act, by person, connector and agent.
+
+75
+00:13:45.567 --> 00:13:56.587
+The reports stay: the code change, the ServiceNow change, the verification and the closure, ready for the next incident, and for RelayBrain.
+
+76
+00:14:02.997 --> 00:14:14.017
+Five people across two teams, the workflow's agents, Claude Code, Copilot and the team's tools, with one governed board holding the context.
+
+77
+00:14:16.417 --> 00:14:27.677
+A safe way to start: the workflow collects evidence and writes notes but changes nothing on hosts, a few named people, and an independent review of every finding.
+
+78
+00:14:30.287 --> 00:14:38.427
+Then widen it step by step: more connectors and playbooks, more teams, and actions only after people approve them.
+
+79
+00:14:45.233 --> 00:14:54.573
+RelayHall is built to grow. New connectors, skills and tools join through registries, the same way and under the same rules.
+
+80
+00:14:55.273 --> 00:15:04.453
+The skill registry holds each skill's versions. Some are global, others belong to one team, and group membership decides who can use them.
+
+81
+00:15:14.003 --> 00:15:24.550
+Connectors are registered and governed, each with its own credential and only the scopes it needs, like these read-only connectors for VMware, HPE OneView,
+
+82
+00:15:24.550 --> 00:15:26.863
+Kubernetes and network management.
+
+83
+00:15:27.553 --> 00:15:40.253
+The workflow grows the same way: more special agents in its LangGraph graphs, or flows in a tool like n8n, and more tools behind them, each one authorised for the teams that need it.
+
+84
+00:15:40.953 --> 00:15:52.232
+And it is only one source of agents. Agents an organisation already has can join too: a marketing team's own agent, or one that analyses documents or video.
+
+85
+00:15:52.232 --> 00:15:55.413
+Anything that speaks API or MCP can connect.
+
+86
+00:15:56.213 --> 00:16:07.233
+Then every team shares one RelayHall: context stays consistent from team to team, all work is auditable, and governance lives in one place.
+
+87
+00:16:08.033 --> 00:16:17.293
+RelayHall connects the dots, so the whole organisation sees the bigger picture. Open source, self-hosted, and in public beta, it grows as you do.

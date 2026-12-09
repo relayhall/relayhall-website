@@ -1,0 +1,36 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Related from '../../components/Related.astro';
+import { site } from '../../i18n/en';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('docs');
+  return entries.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const sourceUrl = `${site.github}/blob/main/${entry.data.sourcePath}`;
+---
+<Base title={`${entry.data.title} — Docs`} description={entry.data.summary}>
+  <section class="page-hero drafting">
+    <div class="container">
+      <p class="eyebrow">documentation · {entry.data.section}</p>
+      <h1 class="display" style="font-size: clamp(32px, 4vw, 52px)">{entry.data.title}</h1>
+      <p class="lead">{entry.data.summary}</p>
+    </div>
+  </section>
+  <section class="container section">
+    <div class="prose"><Content /></div>
+    <p style="margin-top: 40px; display: flex; flex-wrap: wrap; gap: 20px">
+      <a href="/docs/">← All documentation</a>
+      <a href={sourceUrl} target="_blank" rel="noopener">View source on GitHub</a>
+    </p>
+  </section>
+  <Related items={[
+    { href: '/docs/', label: 'Documentation index', text: 'Product reference guides and repository documentation.' },
+    { href: '/product/', label: 'Walk the hall', text: 'The six stations and the extensions, in one tour.' },
+    { href: '/get-started/', label: 'Get started', text: 'Install RelayHall and verify the core services.' },
+  ]} />
+</Base>

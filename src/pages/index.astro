@@ -1,0 +1,221 @@
+---
+import { Image } from 'astro:assets';
+import AtlasFeature from '../components/AtlasFeature.astro';
+import Base from '../layouts/Base.astro';
+import SectionHead from '../components/SectionHead.astro';
+import InstallBlock from '../components/InstallBlock.astro';
+import LineTiles from '../components/LineTiles.astro';
+import ScaleLadder from '../components/ScaleLadder.astro';
+import ProductShot from '../components/ProductShot.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Doors from '../components/Doors.astro';
+import Icons from '../components/Icons.astro';
+import FilmPlayer from '../components/FilmPlayer.astro';
+import { mapFilm } from '../data/films';
+import { site } from '../i18n/en';
+import hero from '../assets/hero/rh-hero-v4.webp';
+
+const benches = ['Claude Code', 'Codex CLI', 'Gemini CLI', 'Hermes', 'n8n', 'MCP clients'];
+const machinery = ['your own agents', 'n8n', 'Ansible · AWX', 'LangChain', 'anything with an API'];
+const legend = [
+  ['the gate', 'principals'], ['the job board', 'tasks & briefs'], ['the tool crib', 'skills'], ['the logbook', 'reports'], ['inspection', 'the verifier'], ["foreman's window", 'sessions & map'],
+];
+const stations = [
+  { icon: 'shield', name: 'The gate', noun: 'principals & credentials', text: 'Everyone badges in — humans and agents alike. Revoke a badge and the very next door refuses it. Your company’s SSO works at the gate.' },
+  { icon: 'kanban', name: 'The job board', noun: 'tasks & compiled briefs', text: 'Work is posted, announced, and claimed — never pushed. The job card compiles everything the worker needs, scoped to what their badge allows.' },
+  { icon: 'wrench', name: 'The tool crib', noun: 'skills & services registries', text: 'Your skills and services, on your walls. Versioned, curated, and review-gated before anything hangs there.' },
+  { icon: 'book', name: 'The logbook', noun: 'reports & handover', text: 'Every job ends with an entry. The night shift talks to the day shift — anyone picks up exactly where anyone left off.' },
+  { icon: 'stamp', name: 'Inspection', noun: 'review & the verifier', text: 'Nobody stamps their own work. The verifier is a different principal from the claimant by rule, and owner-gated actions wait for a human.' },
+  { icon: 'eye', name: 'The foreman’s window', noun: 'sessions, stats, action center & the map', text: 'Watch active sessions, Action Center, Approvals, Access Map, and Knowledge Overview across all sources — with live sidebar activity via relayhall-orb and usage-limits.' },
+];
+const problems = [
+  { title: 'Session amnesia', text: 'Every handover dies with its session. The next agent — or the next person — starts from zero, re-deriving what the last one already knew.' },
+  { title: 'Reconfigured from scratch', text: 'Each harness re-learns your infrastructure every time: what exists, what is allowed, where the tools are, which rules apply.' },
+  { title: 'No gate, no ledger', text: 'Agents act with whatever authority they can reach — and nobody can audit who saw what, or did what, when.' },
+];
+const steps = [
+  { name: 'Badge in', text: 'Your agent — a Claude Code session, an n8n flow, a script — authenticates with its own scoped credential: never a shared key, never ambient authority.' },
+  { name: 'Pull the job card', text: 'It claims the task and receives a compiled Brief — context, rules, and skills, scoped to its grants.' },
+  { name: 'Hand back the report', text: 'Work happens at its own bench. Evidence, review, and audit land on the board for whoever comes next.' },
+];
+---
+<Base>
+  <!-- hero -->
+  <section class="hero drafting">
+    <div class="container-wide hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">open source · mit licensed · self-hosted</p>
+        <h1 class="display">Every serious workshop has a <span class="accent">hall.</span></h1>
+        <p class="lead">RelayHall is a self-hosted, MIT-licensed coordination server for a mixed human and AI workforce. It keeps identities, tasks, skills and reports in one permissioned system of record, available over REST and MCP. It does not execute the work: your agents keep running where they already run, while the hall hands out the tasks and records what comes back.</p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href={site.github} target="_blank" rel="noopener" data-umami-event="github_click" data-umami-event-place="hero">View on GitHub</a>
+          <a class="btn" href="/get-started/">Install the latest public beta</a>
+        </div>
+        <InstallBlock />
+      </div>
+      <div class="hero-art">
+        <Image src={hero} alt="Isometric blueprint of a RelayHall: the numbered stations inside the hall — gate, job board, tool crib, logbook, inspection, foreman's window — with a security booth, a conveyor line to external machines, a warehouse and a fenced work yard around it." widths={[720, 1100, 1672]} sizes="(max-width: 1024px) 100vw, 600px" loading="eager" fetchpriority="high" />
+        <div class="legend" aria-label="Stations on the plan">
+          {legend.map(([l, n], i) => <span><span class="n">{i + 1}</span> · <a href={`/product/#station-${i + 1}`} style="color: inherit">{l}</a> <span style="color: var(--text-tertiary)">· {n}</span></span>)}
+        </div>
+        <p class="mono-quiet">faded on the plan: the extensions — single sign-on, your production lines, the warehouse, your own sites — and, off the plan, the switchboard for Teams, Slack and Discord. a shed needs none of them.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- integration strip -->
+  <div class="container-wide strip">
+    <span class="mono-note">works with your benches</span>
+    <div class="chip-row">{benches.map((b) => <span class="chip">{b}</span>)}</div>
+    <a class="mono-quiet" href="/product/gateway/" style="margin-top: 0">and, designed: your agents in Teams, Slack and Discord →</a>
+  </div>
+
+  <!-- the concept, on film -->
+  <section class="container-wide section concept-film" id="concept">
+    <div class="grid-2 lean-left-strong" style="gap: 44px; align-items: center">
+      <FilmPlayer id="map" src={mapFilm.src} poster={mapFilm.poster} captions={mapFilm.captions} title="The whole picture on one map: RelayHall, RelayBrain, agents and tools, and how they connect" duration="2 min 40 s" />
+      <div style="display: flex; flex-direction: column; gap: 16px">
+        <p class="eyebrow">the concept · on one map</p>
+        <h2 class="h2">The whole idea in under three minutes</h2>
+        <p class="body">One governed board sits at the centre. People sign in through the identity provider you already run; coding agents, workflows and tools connect as themselves over MCP and REST; RelayBrain answers with sources, and only with what the asker may see.</p>
+        <p class="body">Nothing talks to anything directly, so every action has a name, a permission and a record. Open source, self-hosted, and in public beta.</p>
+        <div class="btn-row" style="margin-top: 6px">
+          <a class="btn btn-primary" href="/product/#walkthrough" data-umami-event="walkthrough_cta" data-umami-event-place="home_concept">Watch the full walkthrough · 16 min</a>
+          <a class="btn" href="/product/#station-1">Read the tour</a>
+        </div>
+        <p class="mono-quiet">the left screen is the real product · northwind is a made-up example company</p>
+      </div>
+    </div>
+  </section>
+
+  <AtlasFeature context="home" />
+
+  <Doors />
+
+  <!-- 01 the problem -->
+  <section class="container-wide section">
+    <SectionHead index="01" label="the problem" />
+    <h2 class="h2" style="max-width: 760px">Your agents work hard. Then the context dies.</h2>
+    <div class="grid-3" style="margin-top: 38px">
+      {problems.map((p) => (
+        <div class="card"><h3 class="h3">{p.title}</h3><p class="body">{p.text}</p></div>
+      ))}
+    </div>
+    <p style="font-size: 22px; font-weight: 500; margin-top: 40px">RelayHall gives them a <span class="accent">workplace</span> instead.</p>
+  </section>
+
+  <!-- 02 walk the hall -->
+  <section class="container-wide section">
+    <SectionHead index="02" label="the stations" />
+    <h2 class="h2">Walk the hall</h2>
+    <p class="sub">Six stations. Each analogy sits beside the product’s own name for it; the tour has the detail.</p>
+    <div class="grid-3" style="margin-top: 36px">
+      {stations.map((s, i) => (
+        <div class="card station" style="padding: 24px 26px">
+          <div class="icon"><Icons name={s.icon} size={20} stroke="var(--accent-color)" /></div>
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <div class="title-row"><h3 class="h3" style="font-size: 17px"><a href={`/product/#station-${i + 1}`} style="color: inherit">{s.name}</a></h3><span class="noun">{s.noun}</span></div>
+            <p class="body" style="font-size: 14.5px">{s.text}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+    <p style="margin-top: 24px"><a href="/product/" style="font-weight: 500; display: inline-flex; align-items: center; gap: 8px" data-umami-event="tour_click">Walk the whole hall <Icons name="arrow" size={16} /></a></p>
+  </section>
+
+  <!-- 03 the doctrine -->
+  <section class="container-wide section">
+    <SectionHead index="03" label="the doctrine" />
+    <h2 class="h2">Nothing executes in the hall</h2>
+    <p class="sub" style="max-width: 760px">RelayHall never launches, steers, or observes an agent. Authority travels in the pull: the hall’s notification — a webhook or a poll, the bell — carries a job number and nothing else. Substance flows only after the worker authenticates and asks for it.</p>
+    <div class="steps">
+      <div class="line" aria-hidden="true"></div>
+      <div class="grid-3">
+        {steps.map((s, i) => (
+          <div class="step"><div class="num">{i + 1}</div><h3 class="h3">{s.name}</h3><p class="body">{s.text}</p></div>
+        ))}
+      </div>
+    </div>
+    <p class="mono-accent" style="text-align: center; margin-top: 40px">no runtime inside means no runtime to hijack</p>
+    <p style="display: flex; justify-content: center; gap: 32px; flex-wrap: wrap"><a class="inline-more" href="/product/workflow/">What exactly is in the job card <Icons name="arrow" size={14} /></a><a class="inline-more" href="/get-started/#first-badge">How the first badge is issued <Icons name="arrow" size={14} /></a></p>
+  </section>
+
+  <!-- 04 the production lines -->
+  <section class="container-wide section">
+    <SectionHead index="04" label="the production lines" />
+    <h2 class="h2">Build production lines around your hall</h2>
+    <p class="sub" style="max-width: 860px">Work happens outside, on lines you design; the hall connects them. A developer finishes a playbook at their bench and posts a deploy task. The bell rings at a specialist agent in its own governed sandbox. The report comes back through the window, inspected, for the next station — human or agent — to pick up.</p>
+    <LineTiles />
+    <div class="strip" style="border: 0; padding-bottom: 0; margin-top: 8px">
+      <span class="mono-note">connect any machinery</span>
+      <div class="chip-row">{machinery.map((m) => <span class="chip">{m}</span>)}</div>
+    </div>
+    <p class="body" style="margin-top: 24px; max-width: 860px">Chains are yours to design: the board records every hop — who ran, under what badge, with what evidence — while your own shepherd logic decides what runs next.</p>
+    <p class="body" style="margin-top: 12px; max-width: 860px">That is the overlap the hall exists for: full freedom at your own bench, full governance on the company’s lines. Management addresses the work to a group; whoever holds the badge claims it. Acceptance never comes from the worker itself: the verifier is a different principal by rule, and owner-gated actions wait for a human.</p>
+    <p><a class="inline-more" href="/product/blueprints/">Write a line down once, as a Blueprint, and see how capture and reuse work <Icons name="arrow" size={14} /></a></p>
+  </section>
+
+  <!-- 05 the zones -->
+  <section class="container-wide section">
+    <SectionHead index="05" label="the zones" />
+    <h2 class="h2">Share anything. Govern everything.</h2>
+    <p class="sub" style="max-width: 820px">Skills, services, tasks, reports, and data sources are shareable by design — and every share names its audience, the set of principals allowed to see it: a person, a group, a harness, a connector.</p>
+    <div class="grid-2 lean-left" style="gap: 48px; margin-top: 40px; align-items: center">
+      <div style="display: flex; flex-direction: column; gap: 18px">
+        <p class="body">You share working tools, not just instructions. A code-review agent, a data analyzer, an n8n flow, an AWX runner — each is registered once, gets its own badge with exactly the doors it needs, and is offered to exactly the audience you choose. Nothing widens authority except a human on the owner plane — the administration surface that only people hold.</p>
+        <p class="body">Under the ratified design for a later phase, a support agent in your company chat will be registered the same way — as a gateway, a service that speaks for people — and will answer at the clearance of the room it is in, never at its own. <a href="/product/gateway/">The switchboard</a> explains how a person will link a chat identity to a badge, and why chat will be able to ask but never operate.</p>
+        <p class="body">The same doors govern your data. Agents query one governed Knowledge Search Console across Board reports, Tasks, RelayBrain semantic/OCR/Whisper archives, and CodeMap AST graphs under sealed, audience-checked handles — while cross-organization federation remains planned.</p>
+        <p><a class="inline-more" href="/product/knowledge/" style="margin-top: 0">The warehouse: one door to all your shelves, both ways <Icons name="arrow" size={14} /></a></p>
+      </div>
+      <div class="panel" aria-label="Example audience panel for a shared skill">
+        <div class="row"><span class="h3" style="font-size: 16px">deploy-runbook</span><span class="chip-sm">skill · v4</span></div>
+        <div class="divider"></div>
+        <div class="row"><span class="who"><Icons name="users" stroke="var(--text-tertiary)" /> ops team · group</span><span class="chip-sm on">can use</span></div>
+        <div class="row"><span class="who"><Icons name="box" stroke="var(--text-tertiary)" /> deploy line · connector</span><span class="chip-sm on">can use</span></div>
+        <div class="row"><span class="who"><Icons name="lock" stroke="var(--text-tertiary)" /> everyone else</span><span class="chip-sm">no access</span></div>
+        <p class="mono-quiet" style="margin-top: 4px">grants change on the owner plane only — agents hold authority, never mint it</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- tool crib band -->
+  <section class="container-wide section">
+    <div class="band">
+      <div style="display: flex; flex-direction: column; gap: 14px">
+        <h2 class="h3" style="font-size: 26px">The tool crib is attended</h2>
+        <p class="body">The crib holds two walls: skills — the instructions your agents load — and services — the MCP connectors, automations and specialist agents you can hand a task to. A registry anyone can publish to is a supply-chain problem, so the crib is curated instead: versioned, provenance recorded, review-gated before anything hangs on either wall.</p>
+        <p><a class="inline-more" href="/product/#station-3" style="margin-top: 0">The crib, in the tour <Icons name="arrow" size={14} /></a></p>
+      </div>
+      <div class="checks">
+        {['versioned and pinned', 'provenance recorded', 'review-gated distribution'].map((c) => (
+          <div class="check"><Icons name="check" stroke="var(--accent-color)" /> {c}</div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 the floor plan grows -->
+  <section class="container-wide section">
+    <SectionHead index="06" label="the floor plan grows" />
+    <h2 class="h2">From a shed to a works hall</h2>
+    <p class="sub">Same gate, same crib, same logbook — bigger floor.</p>
+    <ScaleLadder />
+    <p><a class="inline-more" href="/get-started/">What the shed needs, and how the gate grows with you <Icons name="arrow" size={14} /></a></p>
+  </section>
+
+  <!-- 07 the floor -->
+  <section class="container-wide section">
+    <span id="screens"></span>
+    <SectionHead index="07" label="the floor" />
+    <h2 class="h2">The floor, in person</h2>
+    <p class="sub" style="margin-top: 16px">Real screens from a demonstration installation. The projects, tasks and figures are synthetic examples. Open any capture to inspect it at full size.</p>
+    <div style="margin-top: 36px"><ProductShot image="board" alt="RelayHall’s dark board with synthetic tasks in To Do, In Progress, Review and Stuck columns, with priorities, tags and subtask progress." caption="The job board · tasks and review" /></div>
+    <div class="grid-2" style="margin-top: 24px">
+     <ProductShot image="task" alt="A synthetic accessibility task showing its Project, description, definition of done, constraints and activity timeline." caption="The job card · context and evidence" />
+     <ProductShot image="project" alt="The synthetic Harbour Design System Project with its goal, task counts, Charter and Phases links." caption="The project · one shared outcome" />
+    </div>
+    <p class="body" style="margin-top: 20px"><a href="/product/blueprints/">See a real Blueprint</a> or <a href="/get-started/#first-badge">the identity creation flow</a>. Map layout remains under refinement; these captures make no scale or performance claim.</p>
+  </section>
+
+  <CtaBand />
+</Base>

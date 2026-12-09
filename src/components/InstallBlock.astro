@@ -1,0 +1,40 @@
+---
+import Icons from './Icons.astro';
+import { siteVariant } from '../config/siteVariant';
+interface Props { compact?: boolean }
+const commands = [
+  `git clone ${siteVariant.install.repoUrl}`,
+  'cd relayhall',
+  "git checkout \"$(git -c versionsort.suffix=- tag --list 'v*' --sort=-v:refname | head -n 1)\"",
+  './setup.sh',
+  'docker compose config --quiet',
+  'docker compose up -d --build --wait',
+];
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const rendered = commands.map((c) => `<span class="p">$ </span>${esc(c)}`).join('\n');
+---
+<div class="install" data-install>
+  <div class="install-head">
+    <span class="lbl">install</span>
+    <button class="copy-btn" type="button" data-copy={commands.join('\n')} data-umami-event="install_copy" aria-label="Copy install commands">
+      <Icons name="copy" size={14} /> <span data-copy-label>copy</span>
+    </button>
+  </div>
+  <pre><code set:html={rendered} /></pre>
+  <div class="note">{siteVariant.install.composeNote}</div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const label = btn.querySelector('[data-copy-label]');
+      try {
+        await navigator.clipboard.writeText(btn.dataset.copy ?? '');
+        if (label) label.textContent = 'copied';
+      } catch {
+        if (label) label.textContent = 'select and copy';
+      }
+      setTimeout(() => { if (label) label.textContent = 'copy'; }, 1800);
+    });
+  });
+</script>

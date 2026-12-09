@@ -1,0 +1,68 @@
+---
+import Wordmark from './Wordmark.astro';
+import Icons from './Icons.astro';
+import { nav, productMenu, resourcesMenu, site } from '../i18n/en';
+const path = Astro.url.pathname;
+const isCurrent = (href: string) => path === href || path === href.replace(/\/$/, '');
+const inProduct = path.startsWith('/product');
+---
+<header class="site-header" data-header>
+  <div class="container-wide bar">
+    <a href="/" aria-label="RelayHall home"><Wordmark /></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu" data-nav-toggle>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>
+    </button>
+    <nav class="nav" id="site-nav" aria-label="Primary">
+      <div class="nav-dd" data-dd>
+        <button class="nav-dd-btn" type="button" aria-expanded="false" aria-controls="dd-product" aria-current={inProduct ? 'true' : undefined}>
+          Product <Icons name="chevron" size={14} />
+        </button>
+        <span class="dd-group">Product</span>
+        <div class="nav-dd-menu" id="dd-product" role="menu">
+          {productMenu.map((m) => (
+            <a role="menuitem" href={m.href} aria-current={isCurrent(m.href) ? 'page' : undefined}>
+              <span class="dd-label">{m.label}</span>
+              <span class="dd-sub">{m.sub}</span>
+            </a>
+          ))}
+        </div>
+      </div>
+<div class="nav-dd" data-dd>
+ <button class="nav-dd-btn" type="button" aria-expanded="false" aria-controls="dd-resources" aria-current={path.startsWith('/docs') || path.startsWith('/reports') ? 'true' : undefined}>Resources <Icons name="chevron" size={14} /></button>
+ <span class="dd-group">Resources</span>
+ <div class="nav-dd-menu" id="dd-resources" role="menu">{resourcesMenu.map(m => (<a role="menuitem" href={m.href} aria-current={isCurrent(m.href) ? 'page' : undefined}><span class="dd-label">{m.label}</span><span class="dd-sub">{m.sub}</span></a>))}</div>
+ </div>
+      {nav.map((item) =>
+        item.tag ? (
+          <span class="with-tag">
+            <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a>
+            <span class="tag">{item.tag}</span>
+          </span>
+        ) : (
+          <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a>
+        )
+      )}
+      <a class="btn" href={site.github} target="_blank" rel="noopener" data-umami-event="github_click" data-umami-event-place="header">
+        GitHub <Icons name="external" size={14} stroke="var(--text-tertiary)" />
+      </a>
+    </nav>
+  </div>
+</header>
+
+<script>
+  document.querySelectorAll('[data-dd]').forEach((dd) => {
+    const btn = dd.querySelector<HTMLButtonElement>('.nav-dd-btn')!;
+    const set = (open: boolean) => { dd.classList.toggle('open', open); btn.setAttribute('aria-expanded', String(open)); };
+    btn.addEventListener('click', (e) => { e.stopPropagation(); document.querySelectorAll('[data-dd]').forEach(other => { if(other!==dd){other.classList.remove('open');other.querySelector('.nav-dd-btn')?.setAttribute('aria-expanded','false')}}); set(!dd.classList.contains('open')); });
+    document.addEventListener('click', (e) => { if (!dd.contains(e.target as Node)) set(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
+  });
+  const header = document.querySelector('[data-header]');
+  const toggle = document.querySelector<HTMLButtonElement>('[data-nav-toggle]');
+  if (header && toggle) {
+    const setMenu = (open: boolean) => { header.classList.toggle('menu-open', open); toggle.setAttribute('aria-expanded', String(open)); };
+    toggle.addEventListener('click', () => setMenu(!header.classList.contains('menu-open')));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
+    header.querySelectorAll('.nav a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+  }
+</script>

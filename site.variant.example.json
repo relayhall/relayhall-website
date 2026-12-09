@@ -1,0 +1,27 @@
+{
+  "siteUrl": "https://internal-preview.example.com",
+  "noindex": true,
+  "brand": {
+    "name": "RelayHall",
+    "subtitle": "Internal deployment edition",
+    "contactHref": "https://internal-preview.example.com/support",
+    "contactLabel": "Internal Support",
+    "orbAccentHex": "#38bdf8"
+  },
+  "install": {
+    "composeNote": "internal preview overlay · oidc + companion plugins",
+    "ssoRecipeTitle": "Enterprise OIDC & SCIM",
+    "ssoRecipeBody": "Configure your tenant OIDC discovery URL, client ID, and SCIM bearer secret in your environment file."
+  },
+  "analytics": {
+    "enabled": false
+  },
+  "internalNotice": {
+    "eyebrow": "internal preview",
+    "title": "Tenant deployment profile",
+    "body": "Optional gitignored variant banner populated from site.variant.local.json when PUBLIC_SITE_VARIANT=sky.",
+    "links": [
+      { "label": "Security controls", "href": "/for/security/" }
+    ]
+  }
+}

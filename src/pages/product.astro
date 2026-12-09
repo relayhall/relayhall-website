@@ -1,0 +1,192 @@
+---
+import Base from '../layouts/Base.astro';
+import SectionHead from '../components/SectionHead.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Related from '../components/Related.astro';
+import Icons from '../components/Icons.astro';
+import FilmPlayer from '../components/FilmPlayer.astro';
+import { walkthrough } from '../data/films';
+
+// Section illustrations are generated in the hero's style and live in /public/images.
+const stations: { n: number; name: string; noun: string; img: string | null; flip?: boolean; text: string; facts: string[]; more?: { href: string; label: string } }[] = [
+  {
+    n: 1, name: 'The gate', noun: 'Principals and credentials', img: '/images/section-gate.webp',
+    more: { href: '#extensions', label: 'Local accounts for a shed, single sign-on when you grow' },
+    text: 'Every person, service, and agent is a principal with its own scoped `rh_` credential. The server decides who you are from that credential — never from a name the caller writes into the request — and if a route’s permission is unmapped it falls back to owner-only rather than open.',
+    facts: ['Revocation is honoured on the very next call: tokens are looked up on every request.', 'Standard OIDC single sign-on works at the gate, with an authentik-tested reference; SCIM provisioning of users and groups ships with it.', 'Interactive clients get an OAuth 2.1 door: authorization-code grant, PKCE required, no client secrets.'],
+  },
+  {
+    n: 2, name: 'The job board', noun: 'Tasks, Phases, Projects and compiled Briefs', img: '/images/section-board.webp', flip: true,
+    more: { href: '/product/workflow/', label: 'How a job card is compiled and follows you' },
+    text: 'Work is addressed, announced, and pulled — never pushed. A task carries subtasks, dependencies, references, an explicit review lifecycle, and a claim-and-lease protocol so a card can only be claimed once at a time.',
+    facts: ['The Brief compiles everything a worker needs — charter, personality, skills, context — scoped to their grants, on demand.', 'The doorbell carries an identifier and nothing else; substance flows only when the worker authenticates and asks.', 'Lease expiry surfaces as a stuck task, so nothing silently disappears into a dead session.'],
+  },
+  {
+    n: 3, name: 'The tool crib', noun: 'Skills and services registries', img: '/images/section-crib.webp',
+    more: { href: '/product/blueprints/', label: 'Blueprints: procedures that reference the crib' },
+    text: 'Two walls, one attendant. Skills are the instructions your agents load — how to use your vault CLI, your GPU box, your backup tooling. Services are the connectors and specialist agents you can hand a task to, backed by Execution Choices and Connector Selectability preflight checks before enforcement switches turn on. Both walls are curated, versioned, and offered to a named audience.',
+    facts: ['Immutable versions with consumer pinning — a skill does not change under the agent using it.', 'Provenance recorded per version: human-written, imported, or agent-drafted, and by whom.', 'Review-gated before broad audiences; skill and report text is always treated as untrusted content in an LLM context.'],
+  },
+  {
+    n: 4, name: 'The logbook', noun: 'Reports and handover', img: '/images/section-logbook.webp', flip: true,
+    more: { href: '/product/knowledge/', label: 'The warehouse: reports as a searchable, shareable feed' },
+    text: 'Substance goes into Reports; board text stays brief and points at them. A report is the handover medium between sessions, harnesses, and people — durable, attributed, archivable, and linked to the tasks it evidences.',
+    facts: ['Any principal that arrives gets the working context its grants allow — anyone picks up where anyone left off.', 'Reports carry evidence for review: what was done, under which credential, with what proof.', 'Structured handover fields keep the rationale, not just the output.'],
+  },
+  {
+    n: 5, name: 'Inspection', noun: 'Review gates and the Verifier', img: '/images/section-inspection.webp',
+    text: 'Nobody stamps their own work. The claimant and the verifier are different principals by rule, review is an explicit lifecycle state, and owner-gated actions stay blocked until a human approves.',
+    facts: ['A deterministic review preflight checks board-resident criteria, reports, and metadata before a human looks.', 'Deeper verification runs outside the hall — a browser, a vault, a checkout — and files its evidence back as a report.', 'Owner-plane and credential actions land in the append-only audit ledger; task activity lands in the task stream.'],
+  },
+  {
+    n: 6, name: "The foreman's window", noun: 'Sessions, Stats, Action Center, Access Map & Orb', img: '/images/section-window.webp', flip: true,
+    text: 'The window overlooks the floor and never operates a machine. Sessions, Stats, Action Center, Approvals Queue, Access Map, and Knowledge Overview show what is planned, active, stuck, and verified — alongside live sidebar widgets from relayhall-orb (3.1.0 with dynamic custom branding) and usage-limits (1.8.0).',
+    facts: ['Sessions and Stats stay honestly empty until a reporter outpost beside your harness pushes bounded telemetry in.', 'Action Center, Approvals Queue, Access Map, and Knowledge Overview surface work, grants, and multi-source growth cleanly.', 'Core never mounts a workspace, transcript, or harness configuration.'],
+  },
+];
+
+const extensions: { name: string; noun: string; status: string; text: string; href?: string; label?: string }[] = [
+  { name: 'Security gate', noun: 'SSO (OIDC) and directory sync', status: 'shipped', text: 'A shed needs no gatehouse: local accounts and per-principal credentials are built in. When the hall grows, connect it over standard OIDC to the identity provider your organization already runs — Entra ID, Okta, Keycloak, authentik, or the Active Directory or LDAP behind one of them. Directory sync over SCIM, users and groups, ships with it. Provider configuration stays in your deployment, never in the repository.' },
+  { name: 'Production lines', noun: 'Reference runner and connectors', status: 'reference runner', text: 'A companion runner repository shows the pattern: a webhook or poll wakes your worker, it badges in with its own credential, pulls the Brief, runs in its own sandbox, and reports back.', href: '/product/blueprints/', label: 'See a whole line run, beat by beat' },
+  { name: 'Warehouse', noun: 'Knowledge broker, RelayBrain & CodeMap', status: 'shipped in public beta', text: 'Governed Knowledge Search Console, multi-source All sources Overview, built-in Board + Report sources, RelayBrain (OCR, Whisper transcription, pg_trgm + vector search), and CodeMap AST graphs run behind badge-scoped sealed handles; cross-org federation remains planned.', href: '/product/knowledge/', label: 'How the warehouse works, both ways' },
+  { name: 'Switchboard', noun: 'Messaging gateways', status: 'designed · ratified', text: 'A centrally hosted agent runtime — Hermes, or any harness on a VM you control — answers in Teams, Slack or Discord through a gateway: a Service that speaks for people. Every person links their chat identity to a hall Account once, every message arrives platform-signed and is verified in core, and every answer is capped by the room it is printed in. Chat can read and file job cards; it can never operate infrastructure.', href: '/product/gateway/', label: 'How the switchboard works, from link to reply' },
+  { name: 'Work yard', noun: 'Your benches and sites', status: 'yours', text: 'Claude Code, Codex CLI, Gemini CLI, n8n, an Ansible runner — the benches are wherever your people and machines already work. They bring their own truck; the hall issues the badge.' },
+];
+
+const tiers = [
+  { tier: 'Tier A — full loop', clients: 'Claude Code, Codex CLI, Gemini CLI', auth: 'principal credential (Bearer)', can: 'bootstrap, claim and lease, report, woken by the board', today: 'available' },
+  { tier: 'Tier B — interactive board clients', clients: 'ChatGPT developer mode, Antigravity', auth: 'OAuth 2.1 (PKCE, Client ID Metadata Document)', can: 'real MCP read/write, human-driven, no shell or scheduler', today: 'available' },
+  { tier: 'Tier C — webhook automations', clients: 'n8n and kin', auth: 'principal credential (Bearer)', can: 'signed ID-only deliveries, cursor-ordered feed, poll mode', today: 'available' },
+];
+---
+<Base title="The walkthrough" description="A sixteen-minute walkthrough of RelayHall on real screens: install, single sign-on, agents and connectors, three incidents from alert to verified fix, the audit record — then the hall station by station.">
+  <section class="page-hero drafting film-hero" id="walkthrough">
+    <div class="container-wide">
+      <p class="eyebrow">the product · the full walkthrough</p>
+      <h1 class="display">Watch the <span class="accent">hall</span> at work</h1>
+      <p class="lead">Sixteen minutes, one story: the hall is installed, the team signs in, agents and tools connect, and three incidents run from alert to a verified fix, with every act on the record. The left screen is RelayHall itself; the right screen is the work around it.</p>
+      <div class="film-wrap">
+        <FilmPlayer id="walkthrough" src={walkthrough.src} poster={walkthrough.poster} captions={walkthrough.captions} chapterTrack={walkthrough.chapterTrack}
+          chapters={walkthrough.chapters} narrations={walkthrough.narrations} title="RelayHall walkthrough: sixteen minutes, from install to a verified fix" duration="16 min" />
+      </div>
+      <div class="film-notes">
+        <p class="body"><strong>What is real.</strong> Every left-screen shot is the RelayHall public beta on a demonstration install, recorded through its own API: tasks, playbooks, reviews, grants, the audit log and the Map are the product as it ships.</p>
+        <p class="body"><strong>What is illustrative.</strong> The right screen shows mock-ups of the tools around the hall (ServiceNow, AWX, GitHub, Grafana, Teams, Slack, VS Code). Northwind, its people, hosts and incidents are invented. The RelayBrain views are illustrations, and the Teams gateway shown is an ordinary connector, not <a href="/product/gateway/">the designed switchboard</a>.</p>
+      </div>
+      <p class="film-next"><a class="inline-more" href="#station-1" data-umami-event="walkthrough_to_tour">Prefer to read? Walk the hall station by station <Icons name="arrow" size={14} /></a></p>
+    </div>
+  </section>
+
+  <section class="container-wide section" style="padding-bottom: 0">
+    <p class="eyebrow">the product · a guided tour</p>
+    <h2 class="h2" style="margin-top: 12px">Walk the hall, station by station</h2>
+    <p class="sub" style="max-width: 820px">Six stations inside, five extensions outside, and one rule under all of it: authority travels in the pull. Every analogy below sits beside the real name of the thing, so what you read here is what you will find in the product.</p>
+  </section>
+
+  <section class="container-wide" style="padding-top: 8px">
+    {stations.map((s) => (
+      <article class={`tour-row ${s.flip ? 'flip' : ''}`} id={`station-${s.n}`}>
+        <div>
+          <SectionHead index={String(s.n).padStart(2, '0')} label={s.noun.toLowerCase()} />
+          <h2 class="h2" style="margin-top: 22px">{s.name}</h2>
+          <p class="body" style="margin-top: 14px; font-size: 16px" set:html={s.text.replace(/`([^`]+)`/g, '<code class="mono" style="font-size: 0.92em; color: var(--text-primary)">$1</code>')} />
+          <div class="facts">
+            {s.facts.map((f) => <div class="fact"><Icons name="check" stroke="var(--accent-color)" /><span>{f}</span></div>)}
+          </div>
+          {s.more && <p><a class="inline-more" href={s.more.href}>{s.more.label} <Icons name="arrow" size={14} /></a></p>}
+        </div>
+        <div class="tour-art">
+          {s.img ? (
+            <img src={s.img} alt={`${s.name} — ${s.noun}`} width="1672" height="941" loading="lazy" decoding="async" />
+          ) : (
+            <div class="card" style="align-items: center; justify-content: center; min-height: 260px; gap: 14px">
+              <Icons name="stamp" size={40} stroke="var(--accent-color)" />
+              <p class="mono-note" style="text-align: center">the inspection stamp — never on your own work</p>
+            </div>
+          )}
+        </div>
+      </article>
+    ))}
+  </section>
+
+  <section class="container-wide section" id="deeper">
+    <SectionHead index="07" label="go deeper" />
+    <h2 class="h2">Four things worth a page of their own</h2>
+    <div class="grid-2" style="margin-top: 36px">
+      <a class="card" href="/product/workflow/" style="gap: 12px; color: inherit" data-umami-event="deeper_workflow">
+        <div class="mono-note">the engine · read first</div>
+        <h3 class="h3">How work flows — the job card</h3>
+        <p class="body">Register a project with its charter; plan phases and tasks with dependencies; and let the hall compile a complete brief for whoever picks the card up — a context that follows you from harness to harness and across your team.</p>
+        <span class="mono-accent" style="display: inline-flex; align-items: center; gap: 8px">read how work flows <Icons name="arrow" size={14} /></span>
+      </a>
+      <a class="card" href="/product/blueprints/" style="gap: 12px; color: inherit" data-umami-event="deeper_blueprints">
+        <div class="mono-note">the procedures</div>
+        <h3 class="h3">Blueprints — procedures your agents inherit</h3>
+        <p class="body">Governed standard operating procedures as versioned data: a chain of phases, tasks, gates and pre-filled job cards. See a current Blueprint and how a Phase becomes a reusable plan.</p>
+        <span class="mono-accent" style="display: inline-flex; align-items: center; gap: 8px">walk the blueprint <Icons name="arrow" size={14} /></span>
+      </a>
+      <a class="card" href="/product/knowledge/" style="gap: 12px; color: inherit" data-umami-event="deeper_knowledge">
+        <div class="mono-note">the warehouse</div>
+        <h3 class="h3">The warehouse — the knowledge plane, both ways</h3>
+        <p class="body">One governed MCP door to all your data sources for every agent, with the agent’s exact authority — and the hall itself as a feed your own RAG and indexing pipelines can digest.</p>
+        <span class="mono-accent" style="display: inline-flex; align-items: center; gap: 8px">read about the warehouse <Icons name="arrow" size={14} /></span>
+      </a>
+      <a class="card" href="/product/gateway/" style="gap: 12px; color: inherit" data-umami-event="deeper_gateway">
+        <div class="mono-note">the switchboard · designed</div>
+        <h3 class="h3">The switchboard — your agents in Teams, Slack and Discord</h3>
+        <p class="body">A centrally hosted agent runtime answers in the rooms where people already talk. Every person links their chat identity to a hall Account once, every message is verified, and every answer is capped by the room it is printed in — chat can ask, never operate.</p>
+        <span class="mono-accent" style="display: inline-flex; align-items: center; gap: 8px">read about the switchboard <Icons name="arrow" size={14} /></span>
+      </a>
+    </div>
+  </section>
+
+  <section class="container-wide section" id="extensions">
+    <SectionHead index="08" label="the extensions" />
+    <h2 class="h2">Designed in from day one</h2>
+    <p class="sub" style="max-width: 800px">The hall ships with these hookups already in the plan. A small shed needs none of them; a plant uses them all. Each row says honestly what exists today.</p>
+    <div class="grid-2" style="margin-top: 36px">
+      {extensions.map((e) => (
+        <div class="card">
+          <div class="station" style="gap: 12px; align-items: baseline"><h3 class="h3">{e.name}</h3><span class="tag tag-accent">{e.status}</span></div>
+          <div class="mono-note">{e.noun.toLowerCase()}</div>
+          <p class="body">{e.text}</p>
+          {e.href && <p><a class="inline-more" href={e.href} style="margin-top: 6px">{e.label} <Icons name="arrow" size={14} /></a></p>}
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="container-wide section" id="support">
+    <SectionHead index="09" label="harness support" />
+    <h2 class="h2">Three tiers, published honestly</h2>
+    <p class="body">For the wider market, <a href="/reports/harness-atlas/#compare">Harness Atlas compares model-provider environments and independent tools</a>. Its <a href="/reports/harness-atlas/#fleet">integration assessments</a> help you qualify a client against these tiers.</p>
+    <p class="sub" style="max-width: 800px">RelayHall is harness-agnostic in the sense that every client speaks the same authenticated surface. What a client can then do depends on what it is — so we publish the tiers instead of implying parity.</p>
+    <p class="body" style="max-width: 800px; margin-top: 16px">A tier says how a client is reached and what it can do once it arrives — never how much authority it holds. That is settled by its grants, evaluated centrally, identically for all three.</p>
+    <div class="table-wrap" style="margin-top: 28px">
+      <table class="matrix stack">
+        <thead><tr><th>tier</th><th>named clients</th><th>authenticates with</th><th>can</th><th>today</th></tr></thead>
+        <tbody>
+          {tiers.map((t) => (
+            <tr><td data-label="tier" style="color: var(--text-primary); font-weight: 500">{t.tier}</td><td data-label="named clients">{t.clients}</td><td data-label="authenticates with">{t.auth}</td><td data-label="can">{t.can}</td><td data-label="today"><span class="tag tag-accent">{t.today}</span></td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="body" style="max-width: 800px; margin-top: 20px">A fourth kind of caller is designed, not a tier: a gateway that carries people’s messages in from Teams, Slack or Discord under verified attestation. It never executes anything and has <a href="/product/gateway/">a page of its own</a>.</p>
+  </section>
+
+  <style>
+    .film-hero .film-wrap { margin-top: 34px; }
+    .film-notes { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 32px; margin-top: 26px; max-width: 1100px; }
+    .film-notes .body { font-size: 15px; }
+    .film-next { margin-top: 18px; }
+    @media (max-width: 768px) { .film-notes { grid-template-columns: 1fr; } }
+  </style>
+
+  <Related items={[
+    { href: '/get-started/', label: 'Get started', text: 'One host, one script, one compose command — then the first badge.' },
+    { href: '/product/blueprints/', label: 'Blueprints', text: 'Capture, review and reuse a versioned plan.' },
+    { href: '/product/workflow/', label: 'How work flows', text: 'The job card: compiled at pickup, following you between benches.' },
+  ]} />
+  <CtaBand />
+</Base>

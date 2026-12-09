@@ -1,0 +1,132 @@
+---
+// A self-hosted film with captions, optional chapters and first-party Umami events (public/site-analytics.js, "video_*").
+// Files live in /public/video; the MP4s are deployed separately (deploy/deploy-media.sh), never committed.
+interface Chapter { title: string; start: number }
+interface Narration { code: string; label: string; src: string }
+interface Props {
+  id: string;            // analytics name: "walkthrough" | "map"
+  src: string;
+  poster: string;
+  captions?: string;     // omitted when the captions are in the picture
+  chapterTrack?: string;
+  chapters?: Chapter[];
+  narrations?: Narration[]; // narration languages (one MP4 each, same picture); the first is the default
+  title: string;         // accessible name
+  duration: string;      // shown under the player, e.g. "16 min"
+  note?: string;         // honesty line under the player
+}
+const { id, src, poster, captions, chapterTrack, chapters = [], narrations = [], title, duration, note } = Astro.props;
+const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+---
+<figure class={`film ${chapters.length ? 'has-chapters' : ''}`} data-film={id}>
+  <div class="film-frame">
+    <video controls playsinline preload="metadata" poster={poster} aria-label={title} data-track-video={id} data-narration={narrations[0]?.code ?? 'en'} width="1920" height="1080">
+      <source src={src} type="video/mp4" />
+      {captions && <track kind="captions" srclang="en" label="English" src={captions} />}
+      {chapterTrack && <track kind="chapters" srclang="en" label="Chapters" src={chapterTrack} />}
+      <a href={src}>Download the video</a>
+    </video>
+  </div>
+  {narrations.length > 1 && (
+    <div class="film-narration" role="group" aria-label="Narration language">
+      <span class="mono-note">narration</span>
+      {narrations.map((n, i) => (
+        <button type="button" data-narration-src={n.src} data-narration-code={n.code} lang={n.code} aria-pressed={i === 0 ? 'true' : 'false'}>{n.label}</button>
+      ))}
+      <span class="mono-note film-narration-note">other languages: machine-translated, AI voice · picture and captions stay in English</span>
+    </div>
+  )}
+  {chapters.length > 0 && (
+    <ol class="film-chapters" aria-label="Chapters">
+      {chapters.map((c, i) => (
+        <li><button type="button" data-seek={c.start} data-chapter={i + 1} data-chapter-title={c.title}><span class="t">{fmt(c.start)}</span><span class="c">{c.title}</span></button></li>
+      ))}
+    </ol>
+  )}
+  <figcaption class="mono-note">{duration} · narrated · captions available{note && <> · {note}</>}</figcaption>
+</figure>
+
+<script is:inline>
+(() => {
+  // Chapter buttons seek the film and follow playback; analytics is added by site-analytics.js.
+  for (const fig of document.querySelectorAll('figure.film')) {
+    const video = fig.querySelector('video');
+    const buttons = [...fig.querySelectorAll('[data-seek]')];
+    if (!video || !buttons.length) continue;
+    for (const b of buttons) b.addEventListener('click', () => {
+      video.currentTime = Number(b.dataset.seek) + 0.05;
+      video.play().catch(() => {});
+      window.relayTrack?.('video_chapter_click', { video: video.dataset.trackVideo, chapter: Number(b.dataset.chapter), title: b.dataset.chapterTitle });
+    });
+    const mark = () => {
+      let cur = 0;
+      buttons.forEach((b, i) => { if (video.currentTime + 0.1 >= Number(b.dataset.seek)) cur = i; });
+      buttons.forEach((b, i) => b.classList.toggle('on', i === cur));
+    };
+    video.addEventListener('timeupdate', mark); mark();
+  }
+  // Narration languages: one MP4 per language with the same picture (browsers cannot switch audio tracks inside one
+  // file). Switching keeps the position, play state and captions; the choice is remembered for this viewer only.
+  for (const fig of document.querySelectorAll('figure.film')) {
+    const video = fig.querySelector('video');
+    const source = video && video.querySelector('source');
+    const buttons = [...fig.querySelectorAll('[data-narration-src]')];
+    if (!source || buttons.length < 2) continue;
+    const key = 'relayhall.narration';
+    const choose = (b, fromUser) => {
+      if (b.getAttribute('aria-pressed') === 'true') return;
+      const at = video.currentTime, playing = !video.paused && !video.ended;
+      const caps = [...video.textTracks].map(t => t.mode);
+      buttons.forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+      video.dataset.narration = b.dataset.narrationCode;
+      source.src = b.dataset.narrationSrc;
+      video.load();
+      video.addEventListener('loadedmetadata', () => {
+        [...video.textTracks].forEach((t, i) => { if (caps[i]) t.mode = caps[i]; });
+        if (at > 0) video.currentTime = at;
+        if (playing) video.play().catch(() => {});
+      }, { once: true });
+      if (fromUser) {
+        try { localStorage.setItem(key, b.dataset.narrationCode); } catch { /* storage may be unavailable */ }
+        window.relayTrack?.('video_narration', { video: video.dataset.trackVideo, language: b.dataset.narrationCode, at: Math.round(at) });
+      }
+    };
+    buttons.forEach(b => b.addEventListener('click', () => choose(b, true)));
+    let saved = null;
+    try { saved = localStorage.getItem(key); } catch { /* storage may be unavailable */ }
+    const pick = saved && buttons.find(b => b.dataset.narrationCode === saved);
+    if (pick) choose(pick, false);
+  }
+})();
+</script>
+
+<style>
+  .film { margin: 0; display: grid; gap: 14px 24px; }
+  .film.has-chapters { grid-template-columns: minmax(0, 3fr) minmax(240px, 1fr); align-items: start; }
+  .film-frame { border-radius: 14px; overflow: hidden; border: 1px solid var(--border-subtle); background: #000; aspect-ratio: 16 / 9; }
+  .film-frame video { display: block; width: 100%; height: 100%; }
+  .film figcaption { grid-column: 1 / -1; }
+  .film.has-chapters .film-frame { grid-column: 1; grid-row: 1; }
+  .film.has-chapters .film-narration { grid-column: 1; grid-row: 2; }
+  .film.has-chapters .film-chapters { grid-column: 2; grid-row: 1 / span 2; }
+  .film-narration { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+  .film-narration button { all: unset; box-sizing: border-box; cursor: pointer; padding: 5px 12px; border-radius: 999px;
+    border: 1px solid var(--border-subtle); color: var(--text-secondary); font-size: 14px; line-height: 1.3; }
+  .film-narration button:hover { color: var(--text-primary); background: var(--bg-surface); }
+  .film-narration button:focus-visible { outline: 2px solid var(--accent-color); outline-offset: 2px; }
+  .film-narration button[aria-pressed="true"] { color: var(--text-primary); background: var(--bg-surface); border-color: var(--accent-color); }
+  .film-narration-note { flex-basis: 100%; }
+  .film-chapters { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; max-height: 100%; }
+  .film-chapters button { all: unset; box-sizing: border-box; width: 100%; cursor: pointer; display: grid; grid-template-columns: 52px 1fr; gap: 10px; align-items: baseline;
+    padding: 9px 12px; border-radius: 10px; border: 1px solid transparent; color: var(--text-secondary); font-size: 14.5px; line-height: 1.35; }
+  .film-chapters button:hover { background: var(--bg-surface); color: var(--text-primary); }
+  .film-chapters button:focus-visible { outline: 2px solid var(--accent-color); outline-offset: 2px; }
+  .film-chapters button.on { background: var(--bg-surface); border-color: var(--border-subtle); color: var(--text-primary); }
+  .film-chapters .t { font-family: var(--font-mono); font-size: 12.5px; color: var(--accent-color); }
+  @media (max-width: 1024px) {
+    .film.has-chapters { grid-template-columns: 1fr; }
+    .film.has-chapters .film-frame, .film.has-chapters .film-narration, .film.has-chapters .film-chapters { grid-column: auto; grid-row: auto; }
+    .film-chapters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 640px) { .film-chapters { grid-template-columns: 1fr; } }
+</style>

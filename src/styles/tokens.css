@@ -1,0 +1,56 @@
+/* RelayHall website tokens — mirrors the product's ratified "slate ledger" design system
+   (relay-dark binding). Values are the product's own; the site never invents colours.
+   Components use ONLY these semantic tokens, never raw hex. */
+
+:root {
+  /* surfaces */
+  --bg-app: #0f1216;
+  --bg-surface: #161a20;
+  --bg-elevated: #1d232b;
+  --bg-surface-hover: #1a2028;
+
+  /* ink */
+  --text-primary: #f2f4f7;
+  --text-secondary: #d9dee5;
+  --text-tertiary: #8892a0;
+  --text-quaternary: #5b6675;
+  --text-on-fill: #0f1216;
+
+  /* lines */
+  --border-subtle: #232a33;
+  --border-default: #2e3742;
+  --border-strong: #3a4552;
+
+  /* accent */
+  --accent-color: #14b8a6;
+  --accent-hover: #2dd4bf;
+  --accent-soft: rgba(20, 184, 166, 0.12);
+  --accent-line: rgba(20, 184, 166, 0.35);
+  --accent-grid: rgba(20, 184, 166, 0.05);
+
+  /* status (never used as brand) */
+  --status-success: #22c55e;
+  --status-warning: #f59e0b;
+  --status-danger: #ef4444;
+  --status-info: #06b6d4;
+
+  --focus-ring: 0 0 0 2px var(--bg-app), 0 0 0 4px var(--accent-color);
+
+  /* typography */
+  --font-body: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', Consolas, 'Liberation Mono', monospace;
+
+  /* rhythm */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --measure: 66ch;
+  --container: 1180px;
+  --container-wide: 1280px;
+  --gutter: clamp(20px, 4vw, 48px);
+
+  /* motion */
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --transition-fast: 140ms var(--ease-out);
+  --transition-base: 220ms var(--ease-out);
+}

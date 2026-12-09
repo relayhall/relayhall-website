@@ -1,0 +1,36 @@
+---
+import Icons from './Icons.astro';
+interface Props { context?: 'home' | 'workflow' | 'knowledge' }
+const { context = 'home' } = Astro.props;
+const variants = {
+ home: { title: 'Meet the workforce. Plan the shared hall.', text: 'Harness Atlas brings model providers, independent agents, platforms, costs and benchmark evidence into one interactive reference. It illustrates the RelayHall + RelayBrain approach: make research reusable, keep workers in their own harnesses, and carry decisions forward with sources attached.', href: '/reports/harness-atlas/', button: 'Explore Harness Atlas', secondary: '/reports/harness-atlas/#relayhall', secondaryLabel: 'See the shared-hall approach' },
+ workflow: { title: 'Choose the bench before you hand out the work.', text: 'A coding task, a browser workflow and a research assignment may call for different workers. Harness Atlas compares their models, tools and platforms, then examines dispatch, telemetry and quota visibility. Use that evidence to choose a worker and link the relevant findings into its brief.', href: '/reports/harness-atlas/#compare', button: 'Compare the harnesses', secondary: '/reports/harness-atlas/#fleet', secondaryLabel: 'Review adapter and buying notes' },
+ knowledge: { title: 'Turn research into a reference the next worker can use.', text: 'Harness Atlas connects models to harnesses, records when facts were checked, and keeps sources beside the claims. It is the kind of research a RelayHall + RelayBrain setup can reuse: cite a finding in a task, preserve the reason for a decision, and give the next worker a useful starting point.', href: '/reports/harness-atlas/#models', button: 'Explore models and their sources', secondary: '/reports/harness-atlas/#relayhall', secondaryLabel: 'Connect the evidence to the shared hall' },
+};
+const content = variants[context];
+---
+<section class="container-wide section atlas-feature" data-context={context} aria-labelledby={`atlas-${context}-title`}>
+ <div class="band">
+  <div>
+   <p class="eyebrow">in practice · Harness Atlas</p>
+   <h2 class="h2" id={`atlas-${context}-title`}>{content.title}</h2>
+   <p class="body">{content.text}</p>
+   <div class="btn-row"><a class="btn btn-primary" href={content.href}>{content.button}<Icons name="arrow" size={16} /></a><a class="inline-more" href={content.secondary}>{content.secondaryLabel}<Icons name="arrow" size={14} /></a></div>
+  </div>
+  <div class="atlas-paths">
+   <a href="/reports/harness-atlas/#profiles"><span class="mono-note">01 · the workers</span><strong>Native harnesses and independent tools</strong><span class="body">Find models, supported devices and access routes.</span></a>
+   <a href="/reports/harness-atlas/#models"><span class="mono-note">02 · the evidence</span><strong>Models, benchmarks and source links</strong><span class="body">Follow exact versions and evaluation conditions.</span></a>
+   <a href="/reports/harness-atlas/#fleet"><span class="mono-note">03 · the practical choices</span><strong>Costs, adapters and observable usage</strong><span class="body">Qualify the interfaces your own fleet will need.</span></a>
+   <p class="mono-quiet">Research snapshot · facts last gathered <time datetime="2026-10-02">2 October 2026</time></p>
+  </div>
+ </div>
+</section>
+<style>
+ .atlas-feature[data-context="home"]{padding-bottom:clamp(32px,5vw,64px)}
+ .atlas-feature .band{border-color:var(--accent-color)}
+ .atlas-feature .btn-row{margin-top:24px;align-items:center}
+ .atlas-paths{display:flex;flex-direction:column;gap:16px;justify-content:center;min-width:0}
+ .atlas-paths a{display:flex;flex-direction:column;gap:7px;padding-bottom:16px;border-bottom:1px solid var(--border-subtle);color:inherit;text-decoration:none}
+ .atlas-paths a:hover strong{color:var(--accent-color)}
+ .atlas-paths strong{font-size:16px}.atlas-paths .body{font-size:14px}.atlas-paths p{margin:0}
+</style>

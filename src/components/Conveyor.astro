@@ -1,0 +1,89 @@
+---
+// The production-line diagram: bench → hall (job board) → your line → hall (logbook) → next station.
+// Animated with CSS (see global.css .conveyor); respects prefers-reduced-motion.
+---
+<svg class="conveyor" viewBox="0 0 1180 268" role="img" aria-labelledby="conveyor-title conveyor-desc">
+  <title id="conveyor-title">How a production line attaches to the hall</title>
+  <desc id="conveyor-desc">A developer at their bench posts a task on the hall's job board; the bell rings; the work runs outside on the developer's own production line of specialist agents; the report lands back in the hall's logbook, inspected and stamped, and the next station — a person or an agent — picks it up.</desc>
+  <defs>
+    <marker id="arrowBelt" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9" fill="none" stroke="#14b8a6" stroke-opacity="0.7" stroke-width="1.4"></path>
+    </marker>
+  </defs>
+  <!-- zone boxes -->
+  <rect x="200" y="40" width="190" height="174" rx="8" fill="#14b8a6" fill-opacity="0.04" stroke="#14b8a6" stroke-opacity="0.35" stroke-width="1.1"></rect>
+  <rect x="430" y="40" width="360" height="174" rx="8" fill="none" stroke="#14b8a6" stroke-opacity="0.4" stroke-width="1.1" stroke-dasharray="5 5"></rect>
+  <rect x="830" y="40" width="190" height="174" rx="8" fill="#14b8a6" fill-opacity="0.04" stroke="#14b8a6" stroke-opacity="0.35" stroke-width="1.1"></rect>
+  <g font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#8892a0" text-anchor="middle">
+    <text x="295" y="62">the hall · job board</text>
+    <text x="610" y="62">outside · your production line</text>
+    <text x="925" y="62">the hall · logbook</text>
+  </g>
+  <!-- bench -->
+  <rect x="70" y="96" width="60" height="38" rx="3" fill="none" stroke="#14b8a6" stroke-opacity="0.6" stroke-width="1.2"></rect>
+  <path d="M 60 142 h 80 l 8 8 H 52 Z" fill="none" stroke="#14b8a6" stroke-opacity="0.6" stroke-width="1.2"></path>
+  <g font-family="IBM Plex Mono, monospace" text-anchor="middle">
+    <text x="100" y="186" font-size="11" fill="#d9dee5">your bench</text>
+    <text x="100" y="202" font-size="10" fill="#8892a0">vs code · a repo · a playbook</text>
+  </g>
+  <!-- task card -->
+  <rect x="252" y="96" width="86" height="66" rx="4" fill="none" stroke="#14b8a6" stroke-opacity="0.6" stroke-width="1.2"></rect>
+  <rect x="264" y="110" width="62" height="3" fill="#8892a0" fill-opacity="0.6"></rect>
+  <rect x="264" y="124" width="62" height="3" fill="#8892a0" fill-opacity="0.4"></rect>
+  <rect x="264" y="138" width="40" height="3" fill="#8892a0" fill-opacity="0.4"></rect>
+  <g font-family="IBM Plex Mono, monospace" text-anchor="middle">
+    <text x="295" y="186" font-size="11" fill="#d9dee5">post the task</text>
+    <text x="295" y="202" font-size="10" fill="#8892a0">assign it to the line</text>
+  </g>
+  <!-- bell -->
+  <g class="bell">
+    <path d="M 410 84 c -7 0 -10 6 -10 12 v 6 h 20 v -6 c 0 -6 -3 -12 -10 -12 z" fill="none" stroke="#14b8a6" stroke-opacity="0.7" stroke-width="1.2"></path>
+    <circle cx="410" cy="106" r="2" fill="#14b8a6" fill-opacity="0.7"></circle>
+  </g>
+  <rect x="364" y="61" width="92" height="15" fill="#0f1216"></rect>
+  <text x="410" y="72" font-family="IBM Plex Mono, monospace" font-size="10" fill="#8892a0" text-anchor="middle">the bell rings</text>
+  <!-- belt -->
+  <line class="belt-top" x1="448" y1="168" x2="772" y2="168" stroke="#14b8a6" stroke-opacity="0.5" stroke-width="1.1"></line>
+  <line x1="448" y1="176" x2="772" y2="176" stroke="#14b8a6" stroke-opacity="0.3" stroke-width="1.1"></line>
+  <g fill="none" stroke="#14b8a6" stroke-opacity="0.35" stroke-width="1">
+    <circle cx="460" cy="172" r="7"></circle><circle cx="493" cy="172" r="7"></circle><circle cx="526" cy="172" r="7"></circle><circle cx="559" cy="172" r="7"></circle><circle cx="592" cy="172" r="7"></circle><circle cx="625" cy="172" r="7"></circle><circle cx="658" cy="172" r="7"></circle><circle cx="691" cy="172" r="7"></circle><circle cx="724" cy="172" r="7"></circle><circle cx="757" cy="172" r="7"></circle>
+  </g>
+  <!-- machines -->
+  <rect x="468" y="100" width="100" height="64" rx="4" fill="none" stroke="#14b8a6" stroke-opacity="0.6" stroke-width="1.2"></rect>
+  <g class="gear">
+    <circle cx="518" cy="126" r="12" fill="none" stroke="#14b8a6" stroke-opacity="0.5" stroke-width="1.1"></circle>
+    <path d="M 518 110 V 118 M 518 134 V 142 M 502 126 H 510 M 526 126 H 534" stroke="#14b8a6" stroke-opacity="0.5" stroke-width="1.1" fill="none"></path>
+  </g>
+  <text x="518" y="158" font-family="IBM Plex Mono, monospace" font-size="10" fill="#d9dee5" text-anchor="middle">review agent</text>
+  <rect x="622" y="100" width="100" height="64" rx="4" fill="none" stroke="#14b8a6" stroke-opacity="0.6" stroke-width="1.2"></rect>
+  <g class="gear">
+    <circle cx="672" cy="126" r="12" fill="none" stroke="#14b8a6" stroke-opacity="0.5" stroke-width="1.1"></circle>
+    <path d="M 672 110 V 118 M 672 134 V 142 M 656 126 H 664 M 680 126 H 688" stroke="#14b8a6" stroke-opacity="0.5" stroke-width="1.1" fill="none"></path>
+  </g>
+  <text x="672" y="158" font-family="IBM Plex Mono, monospace" font-size="10" fill="#d9dee5" text-anchor="middle">deploy agent</text>
+  <text x="610" y="202" font-family="IBM Plex Mono, monospace" font-size="10" fill="#8892a0" text-anchor="middle">own sandbox · own rules · own badge</text>
+  <!-- package -->
+  <rect x="885" y="104" width="70" height="58" rx="3" fill="none" stroke="#14b8a6" stroke-opacity="0.6" stroke-width="1.2"></rect>
+  <path d="M 920 104 V 162 M 885 133 H 955" stroke="#14b8a6" stroke-opacity="0.35" stroke-width="1" fill="none"></path>
+  <circle cx="958" cy="100" r="10" fill="#0f1216" stroke="#14b8a6" stroke-opacity="0.8" stroke-width="1.2"></circle>
+  <path d="M 953 100 l 3 3 l 7 -7" stroke="#14b8a6" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"></path>
+  <g font-family="IBM Plex Mono, monospace" text-anchor="middle">
+    <text x="925" y="186" font-size="11" fill="#d9dee5">the report lands</text>
+    <text x="925" y="202" font-size="10" fill="#8892a0">inspected · stamped</text>
+  </g>
+  <!-- next station -->
+  <circle cx="1105" cy="108" r="9" fill="none" stroke="#14b8a6" stroke-opacity="0.6" stroke-width="1.2"></circle>
+  <path d="M 1088 140 a 17 17 0 0 1 34 0" fill="none" stroke="#14b8a6" stroke-opacity="0.6" stroke-width="1.2"></path>
+  <g font-family="IBM Plex Mono, monospace" text-anchor="middle">
+    <text x="1105" y="186" font-size="11" fill="#d9dee5">the next station</text>
+    <text x="1105" y="202" font-size="10" fill="#8892a0">a person or an agent</text>
+  </g>
+  <!-- flow arrows -->
+  <g class="flow" stroke="#14b8a6" stroke-opacity="0.55" stroke-width="1.3" marker-end="url(#arrowBelt)">
+    <line x1="152" y1="138" x2="194" y2="138"></line>
+    <line x1="394" y1="138" x2="424" y2="138"></line>
+    <line x1="794" y1="138" x2="824" y2="138"></line>
+    <line x1="1024" y1="138" x2="1082" y2="138"></line>
+  </g>
+  <text x="590" y="260" font-family="IBM Plex Mono, monospace" font-size="11" fill="#14b8a6" text-anchor="middle">the hall never runs the line — it connects, governs, and records it</text>
+</svg>

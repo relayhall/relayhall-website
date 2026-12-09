@@ -1,0 +1,9 @@
+---
+interface Props { index: string; label: string }
+const { index, label } = Astro.props;
+---
+<div class="section-head">
+  <span class="idx">{index}</span>
+  <span class="lbl">{label}</span>
+  <span class="rule" aria-hidden="true"></span>
+</div>

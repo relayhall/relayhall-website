@@ -1,0 +1,32 @@
+---
+import Wordmark from './Wordmark.astro';
+import { footer, site } from '../i18n/en';
+const cols = [
+  { head: 'product', links: footer.product },
+  { head: 'by role', links: footer.roles },
+  { head: 'project', links: footer.project },
+  { head: 'about', links: footer.about },
+];
+---
+<footer class="site-footer">
+  <div class="container-wide">
+    <div class="footer-grid">
+      <div class="footer-col" style="gap: 14px">
+        <a href="/" aria-label="RelayHall home"><Wordmark size={19} /></a>
+        <p class="body" style="font-size: 13px; color: var(--text-tertiary); max-width: 340px">{site.tagline}</p>
+      </div>
+      {cols.map((c) => (
+        <div class="footer-col">
+          <div class="head">{c.head}</div>
+          {c.links.map((l: any) => (
+            <a href={l.href} target={l.external ? '_blank' : undefined} rel={l.external ? 'noopener' : undefined}>{l.label}</a>
+          ))}
+        </div>
+      ))}
+    </div>
+    <div class="footer-bottom">
+      <span>{footer.legal}</span>
+      <a href="/about/#privacy">{footer.privacy}</a>
+    </div>
+  </div>
+</footer>

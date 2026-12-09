@@ -1,0 +1,45 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Related from '../../components/Related.astro';
+import FilmPlayer from '../../components/FilmPlayer.astro';
+import { beta102Overview } from '../../data/films';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('news');
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+const { post } = Astro.props;
+const { Content } = await render(post);
+const date = post.data.date.toISOString().slice(0, 10);
+// A post may carry one of the site's films (frontmatter `film`), shown above its text.
+const films = {
+  'beta102-overview': { ...beta102Overview, title: 'RelayHall v1.0.0-beta.102 overview', duration: '4:44',
+    note: 'Recorded on a fresh install of the public release, with an invented example company. English captions are in the picture.' },
+};
+const film = post.data.film ? films[post.data.film] : null;
+---
+<Base title={post.data.title} description={post.data.summary}>
+  <section class="page-hero drafting">
+    <div class="container">
+      <p class="eyebrow">news · {date}</p>
+      <h1 class="display" style="font-size: clamp(32px, 4vw, 52px)">{post.data.title}</h1>
+      <p class="lead">{post.data.summary}</p>
+    </div>
+  </section>
+  <section class="container section">
+    {film && (
+      <div class="film-wrap" style="margin-bottom: 40px">
+        <FilmPlayer id={post.data.film} src={film.src} poster={film.poster} chapters={film.chapters} title={film.title}
+          duration={film.duration} note={film.note} />
+      </div>
+    )}
+    <div class="prose"><Content /></div>
+    <p style="margin-top: 40px"><a href="/news/">← All news</a></p>
+  </section>
+  <Related items={[
+    { href: '/product/', label: 'Walk the hall', text: 'The six stations and the extensions, in one tour.' },
+    { href: '/get-started/', label: 'Get started', text: 'Install the latest public beta release and issue your first badge.' },
+    { href: '/about/#roadmap', label: 'The roadmap', text: 'Available behavior, unfinished reviews and planned features.' },
+  ]} />
+</Base>

@@ -1,0 +1,48 @@
+---
+// The door selector: same hall, different trade. Engineering is the landing page itself; the other doors are lens pages.
+// The chosen door is remembered on this device only (localStorage, no cookie) and highlighted on the next visit.
+import { lenses } from '../lenses';
+const doors = [
+  { slug: 'engineering', href: '/product/', door: 'Engineering', sub: 'on the floor', text: 'Install it, badge your harnesses, build the lines. This page is yours; the tour has the detail.' },
+  ...lenses.map((l) => ({ slug: l.slug, href: `/for/${l.slug}/`, door: l.door, sub: l.vantage, text: l.doorSub })),
+];
+---
+<section class="container-wide section doors-band" id="doors" data-doors>
+  <p class="mono-note">same hall, different trade</p>
+  <h2 class="h2" style="margin-top: 10px">Which door is yours?</h2>
+  <p class="sub" style="max-width: 760px">The hall is the same for every trade; the story changes with where you stand in it. Pick a door and read the same product in your own words, with your own work followed end to end.</p>
+  <div class="doors">
+    {doors.map((d) => (
+      <a class="card door" href={d.href} data-door={d.slug} data-umami-event="door_click" data-umami-event-door={d.door}>
+        <span class="door-head"><span class="mono-note">{d.sub}</span><span class="door-tag" hidden>your door</span></span>
+        <h3 class="h3">{d.door}</h3>
+        <p class="body">{d.text}</p>
+      </a>
+    ))}
+  </div>
+  <p class="mono-quiet" data-door-note hidden>remembered on this device only, no cookie · <a href="#doors" data-door-forget>forget my door</a></p>
+</section>
+
+<script>
+  // Remember the chosen door on this device. Read and write are wrapped: storage can be unavailable or throw.
+  const KEY = 'rh.door';
+  const read = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
+  const write = (v: string | null) => { try { if (v) localStorage.setItem(KEY, v); else localStorage.removeItem(KEY); } catch { /* storage unavailable: the doors simply do not remember */ } };
+  const root = document.querySelector('[data-doors]');
+  if (root) {
+    const doors = Array.from(root.querySelectorAll<HTMLAnchorElement>('[data-door]'));
+    const note = root.querySelector<HTMLElement>('[data-door-note]');
+    const mark = (slug: string | null) => {
+      doors.forEach((d) => {
+        const on = d.dataset.door === slug;
+        d.classList.toggle('chosen', on);
+        const tag = d.querySelector<HTMLElement>('.door-tag');
+        if (tag) tag.hidden = !on;
+      });
+      if (note) note.hidden = !slug;
+    };
+    doors.forEach((d) => d.addEventListener('click', () => write(d.dataset.door ?? null)));
+    root.querySelector('[data-door-forget]')?.addEventListener('click', (e) => { e.preventDefault(); write(null); mark(null); });
+    mark(read());
+  }
+</script>

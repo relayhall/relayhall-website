@@ -1,0 +1,75 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../i18n/en';
+import { siteVariant } from '../config/siteVariant';
+
+interface Props {
+  title?: string;
+  description?: string;
+  ogImage?: string;
+  noindex?: boolean;
+}
+
+const { title, description = site.description, ogImage = '/brand/social-card.png', noindex = false } = Astro.props;
+const effectiveNoindex = noindex || siteVariant.noindex;
+const fullTitle = title ? `${title} — ${site.name}` : `${site.name} — the hall for a mixed human and AI workforce`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogUrl = new URL(ogImage, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {effectiveNoindex && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content="#0f1216" />
+    <meta name="color-scheme" content="dark" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogUrl} />
+    <meta property="og:image:alt" content="RelayHall — a governed board for people and AI agents" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogUrl} />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="icon" href="/favicon-16.png" type="image/png" sizes="16x16" />
+    <link rel="alternate" type="application/rss+xml" title="RelayHall news" href="/rss.xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <link rel="preload" href="/fonts/IBMPlexSans-SemiBold.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/IBMPlexSans-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/IBMPlexMono-Regular.woff2" as="font" type="font/woff2" crossorigin />
+
+    {site.umami.enabled && (
+      <>
+        <script is:inline defer src="/site-analytics.js?v=narration20261023"></script>
+        <!-- Self-hosted, cookieless analytics on our own instance. No third party receives anything. -->
+        <script defer src={site.umami.src} data-website-id={site.umami.websiteId} data-domains={site.umami.domains} data-before-send="relayUmamiBeforeSend" data-performance="true" data-exclude-hash="true" data-do-not-track="true"></script>
+        <!-- Session replay and heatmaps on the same instance: sampled, masked, capped, cookieless; stated on /about/#privacy. -->
+        <script defer src={site.umami.recorder} data-website-id={site.umami.websiteId}></script>
+      </>
+    )}
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <Header />
+    <main id="main-content">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

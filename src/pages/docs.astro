@@ -1,0 +1,44 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import SectionHead from '../components/SectionHead.astro';
+import Related from '../components/Related.astro';
+import { site } from '../i18n/en';
+
+const referenceDocs = (await getCollection('docs')).sort((a, b) => a.data.order - b.data.order);
+
+const topics = [
+  ['Getting started', 'Install, create the first administrator, and verify the three services.', 'docs/getting-started.md'],
+  ['Deployment and recovery', 'Ingress, TLS, persistent data, backups and upgrades.', 'DEPLOYMENT.md'],
+  ['Account roles and authorization', 'Choose a role, understand its ceiling, and change roles through Access manager.', 'docs/authorization.md#account-roles'],
+  ['Principals and credentials', 'Accounts, automation identities and scoped, revocable connections.', 'docs/principals.md'],
+  ['Task orchestration', 'Lifecycle, claim and lease, evidence and independent review.', 'docs/task-orchestration.md'],
+  ['Blueprints', 'Reusable plans, capture, portable documents and instantiation.', 'docs/blueprints'],
+  ['REST API', 'The routes and contracts for building your own clients.', 'docs/api.md'],
+  ['MCP and harness support', 'Connect a harness to the same governed board.', 'docs/mcp.md'],
+  ['Skills and personalities', 'Curate the instructions your workers receive.', 'docs/skills.md'],
+  ['Known limitations', 'The beta scope, open areas and release history.', 'CHANGELOG.md'],
+];
+---
+<Base title="Docs" description="RelayHall documentation: product reference guides for approvals, tasks, connectors, services, and knowledge search alongside repository specifications.">
+  <section class="page-hero drafting"><div class="container-wide">
+    <p class="eyebrow">documentation · public source</p>
+    <h1 class="display">The plan chest is <span class="accent">open</span></h1>
+    <p class="lead">Product reference guides for the dashboard live right here at their canonical routes, synced from the public repository. Full engineering specifications and installation manuals stay beside the code on GitHub.</p>
+    <div class="btn-row" style="margin-top: 28px"><a class="btn btn-primary" href="#reference-guides">Browse reference guides</a><a class="btn" href={`${site.github}/tree/main/docs`}>Repository docs on GitHub</a><a class="btn" href="/get-started/">Install RelayHall</a></div>
+  </div></section>
+  <section id="reference-guides" class="container section"><SectionHead index="01" label="product reference" /><h2 class="h2">Dashboard and operator guides</h2>
+  <div class="grid-2" style="margin-top: 32px">{referenceDocs.map((doc) => (
+    <a class="card" href={`/docs/${doc.id}/`} style="gap: 8px; color: inherit">
+      <h3 class="h3">{doc.data.title}</h3>
+      <p class="body">{doc.data.summary}</p>
+      <span class="mono-accent">/docs/{doc.id}/ →</span>
+    </a>
+  ))}</div>
+  </section>
+  <section class="container section"><SectionHead index="02" label="repository specifications" /><h2 class="h2">From the first badge to your own lines</h2>
+  <div class="grid-2" style="margin-top: 32px">{topics.map(([title, text, path]) => <a class="card" href={`${site.github}/${path === 'docs/blueprints' ? 'tree' : 'blob'}/main/${path}`} style="gap: 8px; color: inherit"><h3 class="h3">{title}</h3><p class="body">{text}</p><span class="mono-accent">read in the repository →</span></a>)}</div>
+  <p class="body" style="margin-top: 24px">A guide unclear or out of date? <a href={`${site.github}/issues`}>Open an issue</a> with the relevant commit and page, or reach maintainers via <a href={site.contact}>{site.contactLabel}</a>. For vulnerabilities, use <a href={site.security}>the private security route</a>.</p>
+  </section>
+  <Related items={[{href:'/product/',label:'Walk the hall',text:'The product, station by station.'},{href:'/news/',label:'News',text:'Publication notes and dated project updates.'},{href:'/reports/harness-atlas/',label:'Harness Atlas',text:'A dated research companion: models, platforms, pricing and integration evidence.'}]} />
+</Base>

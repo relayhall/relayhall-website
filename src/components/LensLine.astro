@@ -1,0 +1,31 @@
+---
+// One item, followed end to end: the reader's own artefact moving through the hall, beat by beat,
+// with the hall · / yours · / person · seam on every beat and the item's state on the right.
+import type { Beat } from '../lenses';
+interface Props { item: { name: string; what: string }; beats: Beat[] }
+const { item, beats } = Astro.props;
+const chipClass = (k: Beat['kind']) => (k === 'hall' ? 'mock-chip core' : k === 'yours' ? 'mock-chip ext' : 'mock-chip');
+const prefix = (k: Beat['kind']) => (k === 'hall' ? 'hall · ' : k === 'yours' ? 'yours · ' : 'person · ');
+---
+<div class="line-item">
+  <span class="mono-note">the item we follow</span>
+  <h3 class="h3" style="margin-top: 6px">{item.name}</h3>
+  <p class="body">{item.what}</p>
+</div>
+<ol class="lens-line">
+  {beats.map((b, i) => (
+    <li class="beat">
+      <div class="beat-n">{i + 1}</div>
+      <div class="beat-body">
+        <div class="beat-who"><span class={chipClass(b.kind)}>{prefix(b.kind)}{b.who}</span><span class="mono-note">{b.station}</span></div>
+        <p class="body">{b.text}</p>
+      </div>
+      <div class="beat-item mock">
+        <div class="mock-card">
+          <div class="mock-title">{item.name.split(' · ')[0]}</div>
+          <div class="mock-meta"><span class="mock-chip ok">{b.state}</span>{(b.chips ?? []).map((c) => <span class="mock-chip">{c}</span>)}</div>
+        </div>
+      </div>
+    </li>
+  ))}
+</ol>

@@ -1,0 +1,50 @@
+---
+import Base from '../../layouts/Base.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import Related from '../../components/Related.astro';
+import ProductShot from '../../components/ProductShot.astro';
+const traits = [
+  { name: 'Pure data, no executable logic', text: 'A Blueprint is a versioned document — projects, phases, tasks, subtasks, roles, dependencies, gates, pre-filled descriptions and definitions of done, execution defaults. It never runs anything; the hall instantiates it and the work goes to your lines.' },
+  { name: 'Runs under your own authority', text: 'Instantiating a blueprint can never create or grant anything the person or principal — the badge — doing it could not create by hand. Non-escalation is the rule, not a setting.' },
+  { name: 'References what is already installed', text: 'A blueprint points at skills, services and lines that exist in your hall and mints nothing. If a referenced capability is missing, instantiation refuses or warns — before anyone starts work.' },
+  { name: 'Review remains explicit', text: 'Draft, review and published versions keep the plan lifecycle visible. The engine and human-gate paths still have separate review and hardening work owed.' },
+  { name: 'An agent can interview you', text: 'The parameter schema declares what a run needs — incident number, host, repository — and a skill lets an agent ask for it, next to the form, the CLI, REST and MCP.' },
+  { name: 'Portable, and instances detach', text: 'Exportable JSON or YAML from day one. An instance is stamped with its origin — blueprint and version — and is a normal project from then on; a newer blueprint changes future runs, never running ones.' },
+];
+
+---
+<Base title="Blueprints" description="RelayHall Blueprints are available for beta testing: capture a Phase, mark placeholders and reuse a versioned plan. Engine reviews and hardening remain open.">
+ <section class="page-hero drafting"><div class="container-wide">
+  <p class="eyebrow">the procedures · blueprints · available for beta testing</p>
+  <h1 class="display">Procedures your agents <span class="accent">inherit</span></h1>
+  <p class="lead">A Blueprint is a governed standard operating procedure, written once by someone who knows the work: a versioned plan of Phases, Tasks, dependencies and pre-filled job cards. It references capabilities already registered in your hall. Use one, and ordinary Project work appears on the board — without the hall executing any of it.</p>
+  <p class="mono-quiet" style="margin-top: 14px">status, honestly: registry, versions, lifecycle, import/export, Phase capture, placeholders and use are available in the public source. Separate engine reviews and hardening remain open. Availability is not a completed release gate.</p>
+ </div></section>
+ <section class="container-wide section">
+  <SectionHead index="01" label="what a blueprint is" /><h2 class="h2">A document, not a workflow engine</h2>
+  <p class="sub">Your automation tools keep their workflows. The hall adds the governed shape of the work, as data.</p>
+  <div class="grid-3" style="margin-top: 36px">{traits.map(t=><div class="card"><h3 class="h3">{t.name}</h3><p class="body">{t.text}</p></div>)}</div>
+ </section>
+ <section class="container-wide section" id="walkthrough">
+  <SectionHead index="02" label="the interface today" /><h2 class="h2">From one useful Phase to the next</h2>
+  <div class="grid-3" style="margin: 28px 0">
+   <div class="card"><h3 class="h3">Capture the plan</h3><p class="body">Save a Phase as a Blueprint. Mark the fields that should vary in the Task editor, so reusable work carries explicit placeholders.</p></div>
+   <div class="card"><h3 class="h3">Review a version</h3><p class="body">Find the plan in the registry. Inspect its target, phases, tasks, references and portable document. Its version and draft, review or published state stay visible.</p></div>
+   <div class="card"><h3 class="h3">Use it under your badge</h3><p class="body">Supply the values and target for a run. Review access warnings and missing references before creating work. Separate workflow setup uses its own Warrant-bound act and ledger.</p></div>
+  </div>
+  <ProductShot image="blueprint" alt="A real Blueprint description for the synthetic Governed deployment draft, showing version 1, a new-Project target, four phases, ten tasks, one report and one human gate, plus review and history controls." caption="A versioned plan · real Blueprint description" />
+  <p class="body" style="margin-top: 24px">The capture shows a demonstration draft, not a pre-approved production procedure. Read the <a href="https://github.com/relayhall/relayhall/tree/main/docs/blueprints">Blueprint guide and examples</a> for the portable format and lifecycle.</p>
+ </section>
+ <section class="container-wide section">
+  <SectionHead index="03" label="the seam" /><h2 class="h2">What the hall provides, and what you plug in</h2>
+  <p class="body">A reusable plan still needs suitable workers. Use <a href="/reports/harness-atlas/#compare">Harness Atlas to compare their capabilities</a> and <a href="/reports/harness-atlas/#fleet">review the dispatch interfaces</a> your runner can connect.</p>
+  <div class="grid-2" style="margin-top: 28px">
+   <div class="card"><div class="mono-note">in the product</div><h3 class="h3">The governed shape of the work</h3><p class="body">Projects, Phases, Tasks, dependencies and readiness; compiled Briefs; Skills; Reports and handovers; scoped authority and the audit trail. Blueprints turn that shape into reusable data.</p></div>
+   <div class="card" style="border-style: dashed"><div class="mono-note">yours to build and register</div><h3 class="h3">The machinery on the lines</h3><p class="body">The monitoring connector, gatherers, analyst, code author and deployer run at their own benches. Each uses its own credential. RelayHall records the work and evidence; it does not launch those tools or grant repository access.</p></div>
+  </div>
+  <p class="body" style="margin-top: 24px">An incident investigation can gather evidence, compile an analysis Brief, request review and hand a fix to your deployment line. That is an illustrative procedure you configure, not a ready-made integration with your infrastructure. Federated warehouse queries and the hall-as-source feed remain planned; use source-specific integrations today. <a href="/about/#roadmap">The roadmap</a> keeps these boundaries visible.</p>
+ </section>
+ <Related items={[{href:'/product/workflow/',label:'How work flows',text:'What a single job card carries.'},{href:'/product/knowledge/',label:'The warehouse',text:'The available foundation and planned federated query path.'},{href:'/get-started/',label:'Get started',text:'Stand up a hall for your own reusable plans.'}]} />
+ <CtaBand title="Write the procedure once" text="Then let every harness, every agent and every colleague inherit it." />
+</Base>

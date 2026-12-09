@@ -1,0 +1,22 @@
+---
+// The production line as five raster vignettes in the hero's style: bench → job board → your line → logbook → next station.
+// Solid frames are the hall; dashed frames are yours — the same seam the tour and the blueprint page draw.
+const tiles = [
+  { img: 'line-bench', zone: 'yours', label: 'your bench', sub: 'vs code · a repo · a playbook', alt: 'A developer workbench outside the hall: laptop, repository folder, printed playbook and a badge on a lanyard.' },
+  { img: 'line-board', zone: 'hall', label: 'post the task', sub: 'the hall · job board · the bell rings', alt: 'A section of the hall wall with the job board: pinned cards, one just posted, a bell ringing above it.' },
+  { img: 'line-line', zone: 'yours', label: 'your production line', sub: 'review agent · deploy agent · own sandbox, own rules, own badge', alt: 'A conveyor outside the hall through two fenced cells, a review agent and a deploy agent, each with its own badge reader.' },
+  { img: 'line-logbook', zone: 'hall', label: 'the report lands', sub: 'the hall · logbook · inspected, stamped', alt: 'The logbook desk in the hall: an open ledger, a report landing on it with a fresh inspection stamp.' },
+  { img: 'line-next', zone: 'yours', label: 'the next station', sub: 'a person or an agent', alt: 'The hand-off window seen from outside: a person and a small robot receiving the stamped report.' },
+];
+---
+<div class="line-tiles" role="list" aria-label="How a production line attaches to the hall">
+  {tiles.map((t, i) => (
+    <>
+      <figure class={`line-tile ${t.zone}`} role="listitem">
+        <div class="art"><img src={`/images/${t.img}.webp`} alt={t.alt} width="960" height="720" loading="lazy" decoding="async" /></div>
+        <figcaption><span class="lbl">{t.label}</span><span class="sub">{t.sub}</span></figcaption>
+      </figure>
+    </>
+  ))}
+</div>
+<p class="mono-accent" style="text-align: center; margin-top: 22px">the hall never runs the line — it connects, governs, and records it</p>

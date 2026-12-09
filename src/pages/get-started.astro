@@ -1,0 +1,127 @@
+---
+import Base from '../layouts/Base.astro';
+import ProductShot from '../components/ProductShot.astro';
+import SectionHead from '../components/SectionHead.astro';
+import InstallBlock from '../components/InstallBlock.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Related from '../components/Related.astro';
+import { site } from '../i18n/en';
+import { siteVariant } from '../config/siteVariant';
+---
+<Base title="Get started" description="Install the latest public beta release of RelayHall: a Linux host with Docker, one setup script, one compose command. Then give your first harness a badge.">
+  <section class="page-hero drafting">
+    <div class="container-wide">
+      <p class="eyebrow">get started · public beta · latest release</p>
+      <h1 class="display">Stand up the <span class="accent">hall</span></h1>
+      <p class="lead">One host, one script, one compose command. The default stack binds everything to loopback; TLS, DNS, and single sign-on stay your deployment’s business, as they should.</p>
+    </div>
+  </section>
+
+  <section class="container section">
+    <SectionHead index="01" label="requirements" />
+    <h2 class="h2">What a shed needs</h2>
+    <p class="sub">The shed is the smallest hall: one host, one operator, no identity provider. Size your host for your workload; larger deployments need their own validation.</p>
+    <div class="grid-2" style="margin-top: 32px">
+      <div class="card"><h3 class="h3">Host</h3><p class="body">A Linux host with Docker Engine 24 or newer and Docker Compose v2.24 or newer, plus OpenSSL and Git — and outbound access for the first build, which fetches container images and npm packages.</p></div>
+      <div class="card"><h3 class="h3">Footprint</h3><p class="body">2 GB of RAM, one CPU core and roughly 4 GB of free disk for a small installation. A Raspberry-Pi-class box is a fair shed.</p></div>
+      <div class="card"><h3 class="h3">Accounts</h3><p class="body">Local accounts and per-principal credentials are built in — no identity provider needed for a shed. When the hall grows, connect it over standard OIDC to Entra ID, Okta, Keycloak, authentik, or the directory behind them. <a href="/product/#extensions">The security gate</a> explains what ships.</p></div>
+      <div class="card"><h3 class="h3">Nothing phones home</h3><p class="body">The stack binds to loopback, ships no product telemetry, and keeps every credential in your environment or your vault. Once the images and packages are fetched, it runs without outbound internet access.</p></div>
+    </div>
+  </section>
+
+  <section class="container section">
+    <SectionHead index="02" label="install" />
+    <h2 class="h2">Clone, check out the tag, set up, start</h2>
+    <p class="sub">The setup script generates local secrets and the key sets the board needs, asks for a break-glass dashboard password and for the address your browsers will use, and writes the configuration. Back up <code class="mono">relayhall.keys.env</code> with your database backups: data stored under those keys cannot be read without them. The first build downloads images and packages and may take several minutes.</p>
+    <InstallBlock />
+    <p class="body" style="margin-top: 18px">Then open <code class="mono">http://localhost:8082/dashboard/</code> on the Docker host. Choose <strong>Create the first administrator</strong>, enter an account name, display name and password, and use that Account for everyday sign-in. The setup password remains an audited break-glass route. For another machine, configure HTTPS first: a plain HTTP LAN address cannot retain the Secure login cookie. See the <a href={site.deployment}>deployment guide</a>.</p>
+    <p class="mono-quiet" style="margin-top: 12px">these commands check out the latest tagged <a href="https://github.com/relayhall/relayhall/releases/latest" target="_blank" rel="noopener">public beta release</a> on GitHub (core stack, with optional companion plugins published in the <a href="https://github.com/relayhall" target="_blank" rel="noopener">relayhall GitHub organization</a>). review the <a href="https://github.com/relayhall/relayhall/releases/latest" target="_blank" rel="noopener">latest release notes</a> before deploying or upgrading; <a href="/news/2026-10-26-relayhall-v1-0-0-beta-102-second-public-beta/">read the earlier beta.102 milestone post</a>.</p>
+  </section>
+
+  <section class="container section">
+    <SectionHead index="03" label="verify" />
+    <h2 class="h2">Three healthy services</h2>
+    <div class="install" style="margin-top: 28px; max-width: none">
+      <div class="install-head"><span class="lbl">verify</span></div>
+      <pre><code><span class="p">$ </span>docker compose ps
+<span class="p">$ </span>curl --fail http://localhost:8082/health
+<span class="p">$ </span>curl --fail http://localhost:8082/api/health</code></pre>
+      <div class="note">the browser uses same-origin /api and /ws through the frontend container — no hostname is baked into the image</div>
+    </div>
+  </section>
+
+  <section class="container section" id="first-badge">
+    <SectionHead index="04" label="the first badge" />
+    <h2 class="h2">Give a harness its own credential</h2>
+    <p class="body">Choosing the first worker? <a href="/reports/harness-atlas/#profiles">Explore Harness Atlas</a> for native environments, models and supported platforms, then <a href="/reports/harness-atlas/#fleet">check dispatch and telemetry evidence</a> before building your adapter.</p>
+    <div style="margin: 24px 0"><ProductShot image="access" alt="The first step of Create identity, offering Human, Service or Agent with an explanation of each choice; no account details or credentials are entered." caption="Choose the identity for the work · unsent creation form" width={856} height={340} /></div>
+    <p class="body">Use the Connect Wizard in Settings (My Connections) to connect your first agent: Step 3 offers a client installer, a single-use Agent Bootstrap exchange block so raw <code class="mono">rh_</code> secrets never touch chat transcripts, or raw manual config. Choose the least powerful role that fits; <a href={site.roles}>the Account role guide</a> explains the ceilings and the Access manager role control.</p>
+    <p class="sub" style="max-width: 800px">Accounts are keyless: automation authenticates through a Connector under the Account that owns it, holding only the scopes it needs. The owner’s dashboard token never leaves the owner. The CLI ships in the repository as <code class="mono">cli/relayhall</code> — Python 3, no install step.</p>
+    <div class="install" style="margin-top: 28px; max-width: none">
+      <div class="install-head"><span class="lbl">issue the badge · once, as the owner</span></div>
+      <pre><code><span class="p">$ </span>./cli/relayhall login
+<span class="p">$ </span>./cli/relayhall service register deploy-line --name "Deploy line" --kind connector
+<span class="p">$ </span>./cli/relayhall principals
+<span class="p">$ </span>./cli/relayhall credential issue &lt;connector-principal&gt; --scopes tasks:read,tasks:write,reports:write --label "deploy line"
+<span class="p"># the rh_ secret is shown once — put it in the harness’s secret store, not in a file next to the code</span></code></pre>
+      <div class="note">login caches the owner’s token in your config directory; the connector gets its own rh_ key — revoke it, or disable the connector, and the very next request is refused</div>
+    </div>
+    <div class="install" style="margin-top: 18px; max-width: none">
+      <div class="install-head"><span class="lbl">the pull loop · as the harness</span></div>
+      <pre><code><span class="p">$ </span>export RELAYHALL_API_URL=http://localhost:8082/api RELAYHALL_TOKEN=rh_…
+<span class="p">$ </span>./cli/relayhall next
+<span class="p">$ </span>./cli/relayhall get &lt;task-id&gt;
+<span class="p">$ </span>./cli/relayhall brief &lt;task-id&gt;
+<span class="p"># run the chosen harness at its own bench, then update the task and attach a report</span></code></pre>
+      <div class="note">tasks:read lets the harness discover and compile the job card; tasks:write lets it claim and update the task; reports:write lets it file the evidence that comes back. remove any scope the line does not use — compiling a brief executes nothing</div>
+    </div>
+    <p class="body" style="margin-top: 18px">Put <code class="mono">cli/</code> on your <code class="mono">PATH</code> to call it as <code class="mono">relayhall</code>. The same shape over REST — Account, Connector, credential, rotate, revoke — is the runbook in <a href={`${site.github}/blob/main/docs/api.md`} target="_blank" rel="noopener">docs/api.md</a>. Bootstrap packs for Claude Code, Codex CLI, and Gemini CLI ship in the repository (<code class="mono">CLAUDE.md</code>, <code class="mono">AGENTS.md</code>, <code class="mono">GEMINI.md</code>), asserted against the board’s own renderer so they cannot drift from the product. What each class of client can do is published in the <a href="/product/#support">harness support tiers</a>.</p>
+  </section>
+
+  <section class="container section" id="sso-and-plugins">
+    <SectionHead index="05" label="sso &amp; companion plugins" />
+    <h2 class="h2">Connect identity and optional satellites</h2>
+    <div class="grid-2" style="margin-top: 32px">
+      <div class="card">
+        <h3 class="h3">{siteVariant.install.ssoRecipeTitle}</h3>
+        <p class="body">{siteVariant.install.ssoRecipeBody}</p>
+      </div>
+      <div class="card">
+        <h3 class="h3">Companion repositories</h3>
+        <p class="body">Extend the core hall with optional MIT-licensed repositories in the <a href="https://github.com/relayhall" target="_blank" rel="noopener">RelayHall GitHub org</a>: <code class="mono">relayhall-orb</code> (sidebar activity nebula with custom branding), <code class="mono">usage-limits</code> (provider quota and burn-rate budgets), <code class="mono">relaybrain</code> (OCR/Whisper document knowledge store), and <code class="mono">relaybrain-codemap</code> (AST repository graphs).</p>
+      </div>
+    </div>
+    {siteVariant.internalNotice && (
+      <div class="card card-accent" style="margin-top: 24px">
+        <p class="eyebrow">{siteVariant.internalNotice.eyebrow}</p>
+        <h3 class="h3" style="margin-top: 8px">{siteVariant.internalNotice.title}</h3>
+        <p class="body" style="margin-top: 8px">{siteVariant.internalNotice.body}</p>
+        {siteVariant.internalNotice.links?.length ? (
+          <div class="btn-row" style="margin-top: 14px">
+            {siteVariant.internalNotice.links.map((lnk) => (
+              <a class="btn" href={lnk.href}>{lnk.label}</a>
+            ))}
+          </div>
+        ) : null}
+      </div>
+    )}
+  </section>
+
+  <section class="container section" id="going-further">
+    <SectionHead index="06" label="going further" />
+    <h2 class="h2">Before you open the gate to the street</h2>
+    <div class="grid-2" style="margin-top: 32px">
+      <div class="card"><h3 class="h3">Ingress and TLS</h3><p class="body">Keep host bindings on loopback until an intentional reverse proxy with TLS and strong auth sits in front. The <a href={site.deployment} target="_blank" rel="noopener">deployment guide</a> walks the seams.</p></div>
+      <div class="card"><h3 class="h3">Backups</h3><p class="body"><code class="mono">./database/backup.sh</code> writes outside the database volume. Test the restore on a disposable deployment before trusting it.</p></div>
+      <div class="card"><h3 class="h3">Skills and personalities</h3><p class="body">Teach your agents your infrastructure: add skills for your vault CLI, your GPU boxes, your snapshot tooling. Five personalities ship built in; add your own on the board. <a href="/product/#station-3">The tool crib</a> explains the walls.</p></div>
+      <div class="card"><h3 class="h3">Stop or remove</h3><p class="body"><code class="mono">docker compose down</code> keeps the data; <code class="mono">docker compose down --volumes</code> is destructive and removes it.</p></div>
+    </div>
+  </section>
+
+  <Related items={[
+    { href: '/product/', label: 'Walk the hall', text: 'What each station does before you fill the crib.' },
+    { href: '/product/blueprints/', label: 'Blueprints', text: 'The procedures your first agents can inherit instead of planning.' },
+    { href: '/product/workflow/', label: 'How work flows', text: 'What the first job card will contain when a badge picks it up.' },
+  ]} />
+  <CtaBand title="Then walk the hall" text="See what each station does before you fill the crib." href="/product/" cta="Walk the hall" />
+</Base>

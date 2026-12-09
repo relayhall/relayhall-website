@@ -1,0 +1,20 @@
+---
+// Shed → workshop → works hall. One illustration per tile, generated in the hero's style.
+const rungs = [
+  { img: '/images/scale-shed.webp', who: 'one operator', name: 'The shed', text: 'You and a couple of agents on a Raspberry-Pi-class box. 2 GB of RAM and one core is enough — and the built-in local accounts mean no identity provider at all.', accent: false },
+  { img: '/images/scale-workshop.webp', who: 'a team', name: 'The workshop', text: 'A team’s hall: shared skills and tools, independent reviews, an audit trail behind everything — and SSO at the gate once the team is big enough to want it.', accent: false },
+  { img: '/images/scale-works-hall.webp', who: 'more teams', name: 'The works hall', text: 'Groups and scoped access support a larger hall, badged through your own identity provider. Validate capacity for your workload; large-scale hardening remains open.', accent: true },
+];
+---
+<div class="grid-3" style="margin-top: 36px">
+  {rungs.map((r) => (
+    <div class={`card ${r.accent ? 'card-accent' : ''}`} style="gap: 12px; padding: 0; overflow: hidden">
+      <img src={r.img} alt={`${r.name} — blueprint illustration`} width="1664" height="936" loading="lazy" decoding="async" style="display: block; width: 100%; height: auto; border-bottom: 1px solid var(--border-subtle)" />
+      <div style="display: flex; flex-direction: column; gap: 10px; padding: 8px 28px 26px">
+        <div class="mono-note">{r.who}</div>
+        <div class="h3">{r.name}</div>
+        <p class="body" style="font-size: 14.5px">{r.text}</p>
+      </div>
+    </div>
+  ))}
+</div>

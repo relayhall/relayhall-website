@@ -1,0 +1,35 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Icons from '../../components/Icons.astro';
+import Related from '../../components/Related.astro';
+const posts = (await getCollection('news')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const fmt = (d: Date) => d.toISOString().slice(0, 10);
+---
+<Base title="News" description="Release notes and status from the RelayHall hall.">
+  <section class="page-hero drafting">
+    <div class="container-wide">
+      <p class="eyebrow">news · release notes</p>
+      <h1 class="display">News from the <span class="accent">hall</span></h1>
+      <p class="lead">Release notes and status notes from the hall. <a href="/rss.xml" style="display: inline-flex; align-items: center; gap: 6px">RSS <Icons name="rss" size={14} /></a></p>
+    </div>
+  </section>
+  <section class="container section">
+    <div class="post-list">
+      {posts.map((p) => (
+        <article class="post-item">
+          <time datetime={fmt(p.data.date)}>{fmt(p.data.date)}</time>
+          <div>
+            <a class="title" href={`/news/${p.id}/`} data-umami-event="release_click">{p.data.title}</a>
+            <p class="body">{p.data.summary}</p>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+  <Related items={[
+    { href: '/product/', label: 'Walk the hall', text: 'The six stations and the extensions, in one tour.' },
+    { href: '/get-started/', label: 'Get started', text: 'Install the latest public beta release and issue your first badge.' },
+    { href: '/about/#roadmap', label: 'The roadmap', text: 'Available behavior, unfinished reviews and planned features.' },
+  ]} />
+</Base>

@@ -1,0 +1,13 @@
+---
+import { site } from '../i18n/en';
+interface Props { title?: string; text?: string; href?: string; cta?: string }
+const { title = 'Stand up your hall tonight', text = 'MIT licensed and self-hosted. Yours to run, from a Raspberry Pi to a rack.', href = '/get-started/', cta = 'Get started' } = Astro.props;
+---
+<section class="container cta">
+  <h2 class="display">{title}</h2>
+  <p class="lead" style="margin: 14px auto 0; text-align: center">{text}</p>
+  <div class="btn-row">
+    <a class="btn btn-primary" href={site.github} target="_blank" rel="noopener" data-umami-event="github_click" data-umami-event-place="cta">View on GitHub</a>
+    <a class="btn" href={href}>{cta}</a>
+  </div>
+</section>
